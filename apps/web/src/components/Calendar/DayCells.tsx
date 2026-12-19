@@ -6,7 +6,11 @@ import {
   shownDayEvents,
   shownMonthExternalCount,
 } from "./calendarModel";
-import { type DragCommit, useIsDropTarget } from "./calendarDrag";
+import {
+  type DragCommit,
+  useDropBefore,
+  useIsDropTarget,
+} from "./calendarDrag";
 import { CalendarCard } from "./CalendarCard";
 import { type DayExternalEvent } from "@/components/ExternalEvents/externalEventsModel.ts";
 import { ExternalEventChip } from "@/components/ExternalEvents/ExternalEventChip.tsx";
@@ -46,12 +50,14 @@ const DayCell = ({
   date,
   isToday,
   onCreate,
+  isOrdered,
   className,
   children,
 }: {
   date: string;
   isToday: boolean;
   onCreate: DayActions["onCreate"];
+  isOrdered?: boolean;
   className?: string;
   children: React.ReactNode;
 }) => {
@@ -59,6 +65,7 @@ const DayCell = ({
   return (
     <ScrollArea
       data-calendar-date={date}
+      data-calendar-ordered={isOrdered ? "" : undefined}
       onClick={(e) => {
         if (e.target === e.currentTarget) onCreate(date, null);
       }}
@@ -146,11 +153,15 @@ export const PlanCell = ({
   actions: DayActions;
 }) => {
   const date = getDMY(day);
+  const dropBefore = useDropBefore(date);
+  const dropLineClass =
+    "pointer-events-none absolute inset-x-0 h-0.5 rounded-full bg-accent";
   return (
     <DayCell
       date={date}
       isToday={date === today}
       onCreate={actions.onCreate}
+      isOrdered
       className="gap-1.5"
     >
       <div className="pointer-events-none flex">
@@ -159,13 +170,25 @@ export const PlanCell = ({
       {external.map((event) => (
         <ExternalEventChip key={event.key} event={event} />
       ))}
-      {events.map((event) => (
-        <CalendarCard
+      {events.map((event, index) => (
+        // The drop line is drawn over the gap, so the slots keep their place.
+        <div
           key={event.key}
-          event={event}
-          variant="card"
-          onCommit={actions.onCommit}
-        />
+          data-calendar-order-key={event.key}
+          className="relative shrink-0"
+        >
+          {dropBefore === event.key && (
+            <div className={cn(dropLineClass, "-top-1")} />
+          )}
+          <CalendarCard
+            event={event}
+            variant="card"
+            onCommit={actions.onCommit}
+          />
+          {dropBefore === null && index === events.length - 1 && (
+            <div className={cn(dropLineClass, "-bottom-1")} />
+          )}
+        </div>
       ))}
     </DayCell>
   );

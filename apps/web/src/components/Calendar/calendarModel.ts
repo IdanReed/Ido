@@ -9,11 +9,13 @@ import {
   startOfMonth,
   startOfWeek,
 } from "date-fns";
-import type { TaskNature } from "@will-be-done/slices/space";
+import type { OrderableItem, TaskNature } from "@will-be-done/slices/space";
 import type { FocusKey } from "@/store/focusSlice.ts";
 
 export const calendarViews = ["day", "week", "month", "plan"] as const;
 export type CalendarView = (typeof calendarViews)[number];
+// The views offered as tabs. Day and month still open by URL.
+export const calendarTabs = ["week", "plan"] as const satisfies CalendarView[];
 
 const weekOptions = { weekStartsOn: 1 } as const;
 const planDays = 14;
@@ -38,6 +40,8 @@ export type CalendarEvent = {
   // Projected events stay untinted, like their dashed preview.
   projectColor: string | null;
   time: string | null;
+  // The DailyEntry's place in its day; null when the event is not an entry.
+  orderToken: string | null;
   durationMinutes: number | null;
   isDone: boolean;
   isProjected: boolean;
@@ -148,6 +152,55 @@ export function sortDayEvents(events: CalendarEvent[]): CalendarEvent[] {
     .map((event, index) => ({ event, index }))
     .sort((a, b) => rank(a.event) - rank(b.event) || a.index - b.index)
     .map(({ event }) => event);
+}
+
+type OrderedEvent = CalendarEvent & { orderToken: string };
+const isOrdered = (e: CalendarEvent): e is OrderedEvent =>
+  e.orderToken !== null;
+
+// Where a card dropped in a plan day goes in the day's list order: the
+// entries to sit between, or null when it is already there. `events` is the
+// day as sortDayEvents left it and `beforeKey` the card it was dropped above
+// (null: below the last one). A day shows timed and done cards apart from the
+// rest, so a neighbor that sorts like the moved card decides the place.
+export function planDropPosition(
+  events: CalendarEvent[],
+  moved: CalendarEvent,
+  beforeKey: string | null,
+): [OrderableItem | null, OrderableItem | null] | null {
+  const shown = events.filter((e) => e.key !== moved.key);
+  const index =
+    beforeKey === null ? -1 : shown.findIndex((e) => e.key === beforeKey);
+  const at = index === -1 ? shown.length : index;
+  const above = shown.slice(0, at).reverse().find(isOrdered);
+  const below = shown.slice(at).find(isOrdered);
+
+  const sortsLikeMoved = (e: CalendarEvent | undefined) =>
+    e !== undefined &&
+    (e.time === null) === (moved.time === null) &&
+    e.isDone === moved.isDone;
+  const ordered = shown
+    .filter(isOrdered)
+    .sort((a, b) => (a.orderToken < b.orderToken ? -1 : 1));
+  const slot =
+    above && (sortsLikeMoved(above) || !sortsLikeMoved(below))
+      ? ordered.indexOf(above) + 1
+      : below
+        ? ordered.indexOf(below)
+        : ordered.length;
+  const previous = ordered[slot - 1] ?? null;
+  const next = ordered[slot] ?? null;
+
+  const isThere =
+    moved.orderToken !== null &&
+    shown.length < events.length &&
+    (previous === null || previous.orderToken < moved.orderToken) &&
+    (next === null || moved.orderToken < next.orderToken);
+  if (isThere) return null;
+  return [
+    previous && { orderToken: previous.orderToken },
+    next && { orderToken: next.orderToken },
+  ];
 }
 
 export const monthChipLimit = 3;

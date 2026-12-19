@@ -10,7 +10,7 @@ import { calendarViews } from "@/components/Calendar/calendarModel.ts";
 const dateFormat = "yyyy-MM-dd";
 
 const searchParams = z.object({
-  view: z.enum(calendarViews).default("week"),
+  view: z.enum(calendarViews).default("plan"),
   projectId: z.string().default("inbox"),
 });
 
