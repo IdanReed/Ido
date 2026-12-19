@@ -21,6 +21,7 @@ import {
   cancelActiveFlow,
   DEFAULT_GOOGLE_ERROR,
   GoogleAuthApi,
+  googleError,
   GoogleFlowError,
   runGoogleFlow,
   type ActiveGoogleFlow,
@@ -87,6 +88,7 @@ const googleRuntime = ManagedRuntime.make(
 export function useGoogleFlow(
   intent: "signin" | "link",
   source: GoogleAuthSource,
+  name = "Google",
 ) {
   const navigate = useNavigate();
   const [busy, setBusy] = useState(false);
@@ -130,7 +132,7 @@ export function useGoogleFlow(
       ? undefined
       : (window.open("about:blank", "_blank") ?? undefined);
     if (!desktop && !popup) {
-      setError("Allow popups to continue with Google, then try again.");
+      setError(`Allow popups to continue with ${name}, then try again.`);
       captureWebAnalytics({
         name: "google_auth_failed",
         properties: { source, reason: "popup_blocked" },
@@ -140,7 +142,7 @@ export function useGoogleFlow(
     if (popup) popup.opener = null;
     const current: ActiveGoogleFlow = { popup, session: authUtils.sessionId() };
     const fiber = googleRuntime.runFork(
-      runGoogleFlow(intent, desktop, current),
+      runGoogleFlow(intent, desktop, current, name),
     );
     current.fiber = fiber;
     active.current = current;
@@ -179,7 +181,7 @@ export function useGoogleFlow(
             : "request_failed",
       },
     });
-    setError(failure instanceof Error ? failure.message : DEFAULT_GOOGLE_ERROR);
+    setError(failure instanceof Error ? failure.message : googleError(name));
   }
 
   async function completeLink(password: string) {
@@ -207,7 +209,7 @@ export function useGoogleFlow(
     } catch (cause) {
       if (active.current === current)
         setError(
-          cause instanceof Error ? cause.message : "Could not connect Google.",
+          cause instanceof Error ? cause.message : `Could not connect ${name}.`,
         );
       return false;
     }

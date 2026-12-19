@@ -113,6 +113,7 @@ export function createAppRouter({
     getAuthConfig: publicProcedure.query(() => ({
       emailEnabled: accountEmail?.enabled ?? false,
       googleEnabled: Boolean(google),
+      googleProvider: google ? { kind: google.kind, name: google.name } : null,
       feedbackEnabled: Boolean(feedback),
     })),
     sendFeedback: protectedProcedure

@@ -6,11 +6,11 @@ import { resolveGoogleAppUrl } from "./config";
 import type { GoogleFlow, GoogleProfile } from "./tables";
 
 export interface GoogleProvider {
-  authorizationUrl(flow: GoogleFlow): string;
+  authorizationUrl(flow: GoogleFlow): string | Promise<string>;
   verify(code: string, flow: GoogleFlow): Promise<GoogleProfile>;
 }
 
-export function createGoogleProvider(config: GoogleConfig): GoogleProvider {
+export function createGoogleProvider(config: GoogleConfig) {
   const client = new OAuth2Client({
     clientId: config.clientId,
     clientSecret: config.clientSecret,
@@ -63,5 +63,5 @@ export function createGoogleProvider(config: GoogleConfig): GoogleProvider {
           Boolean(payload.hd),
       };
     },
-  };
+  } satisfies GoogleProvider;
 }

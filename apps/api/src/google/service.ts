@@ -6,6 +6,7 @@ import { resolveGoogleAppUrl } from "./config";
 import type { GoogleFlow } from "./tables";
 import type { GoogleProvider } from "./provider";
 import { createGoogleProvider } from "./provider";
+import { createOidcProvider } from "./oidcProvider";
 import {
   cancelFlow,
   findFlow,
@@ -65,11 +66,12 @@ export async function disconnectGoogleAccount(
   password: string,
   analytics: BackendAnalytics = noopBackendAnalytics,
   now = Date.now(),
+  providerName = "Google",
 ) {
   const expectedPassword = await confirmPassword(db, session, password);
   const result = await asyncDispatch(
     db,
-    disconnectGoogle({ ...session, expectedPassword, now }),
+    disconnectGoogle({ ...session, expectedPassword, now, providerName }),
   );
   analytics.capture({
     name: "google_disconnected",
@@ -82,7 +84,9 @@ export function createGoogleService(
   db: DB,
   config: GoogleConfig,
   {
-    provider = createGoogleProvider(config),
+    provider = config.oidc
+      ? createOidcProvider({ ...config, oidc: config.oidc })
+      : createGoogleProvider(config),
     now = Date.now,
     analytics = noopBackendAnalytics,
     emailConfig,
@@ -93,6 +97,8 @@ export function createGoogleService(
     emailConfig?: EmailTemplateConfig;
   } = {},
 ) {
+  const name = config.oidc?.name ?? "Google";
+  const kind = config.oidc ? ("oidc" as const) : ("google" as const);
   async function begin(
     session: GoogleSession | undefined,
     binding: { initiator: string } | { desktop: true },
@@ -104,7 +110,7 @@ export function createGoogleService(
     } catch {
       throw new TRPCError({
         code: "BAD_REQUEST",
-        message: "Unsupported Google sign-in origin",
+        message: `Unsupported ${name} sign-in origin`,
       });
     }
     const id = randomSecret(),
@@ -136,6 +142,8 @@ export function createGoogleService(
 
   return {
     appUrl: config.appUrl,
+    kind,
+    name,
     begin,
     async returnTarget(id: string) {
       const flow = await selectAsync(db, { selector: findFlow, args: { id } });
@@ -179,8 +187,8 @@ export function createGoogleService(
             id,
             now: now(),
             error: denied
-              ? "Google sign-in was cancelled. Please try again."
-              : "Google sign-in failed. Please try again.",
+              ? `${name} sign-in was cancelled. Please try again.`
+              : `${name} sign-in failed. Please try again.`,
           }),
         );
         return undefined;
@@ -201,6 +209,7 @@ export function createGoogleService(
           intent: "signin",
           now: now(),
           emailConfig,
+          providerName: name,
         }),
       );
       if (!result.token) throw new Error("Missing sign-in token");
@@ -209,12 +218,12 @@ export function createGoogleService(
           ? {
               name: "user_signed_up",
               distinctId: result.userId,
-              properties: { captcha_enabled: false, auth_method: "google" },
+              properties: { captcha_enabled: false, auth_method: kind },
             }
           : {
               name: "login_succeeded",
               distinctId: result.userId,
-              properties: { auth_method: "google" },
+              properties: { auth_method: kind },
             },
       );
       return { userId: result.userId, token: result.token };
@@ -234,6 +243,7 @@ export function createGoogleService(
           intent: "link",
           expectedPassword,
           now: now(),
+          providerName: name,
         }),
       );
       analytics.capture({
@@ -243,7 +253,7 @@ export function createGoogleService(
       return { success: true as const };
     },
     disconnect: (session: GoogleSession, password: string) =>
-      disconnectGoogleAccount(db, session, password, analytics, now()),
+      disconnectGoogleAccount(db, session, password, analytics, now(), name),
   };
 }
 export type GoogleService = ReturnType<typeof createGoogleService>;

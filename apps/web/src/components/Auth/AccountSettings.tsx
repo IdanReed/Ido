@@ -1,17 +1,20 @@
 import { useEffect, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Check, KeyRound, Mail } from "lucide-react";
-import { GoogleMark } from "./GoogleSignIn";
+import { ProviderMark } from "./GoogleSignIn";
 import { ChangeEmailForm } from "./ChangeEmailForm";
 import { useTRPC } from "@/lib/trpc";
 import { useGoogleFlow } from "@/hooks/useGoogleFlow";
+import { googleSignIn } from "@/lib/googleFlow";
 
 export function AccountSettings() {
   const trpc = useTRPC();
   const queryClient = useQueryClient();
   const account = useQuery(trpc.getAccount.queryOptions());
   const config = useQuery(trpc.getAuthConfig.queryOptions());
-  const google = useGoogleFlow("link", "account_settings");
+  const provider = config.data?.googleProvider ?? googleSignIn;
+  const name = provider.name;
+  const google = useGoogleFlow("link", "account_settings", name);
   const [password, setPassword] = useState("");
   const [passwordRequested, setPasswordRequested] = useState(false);
   const passwordInput = useRef<HTMLInputElement>(null);
@@ -113,21 +116,21 @@ export function AccountSettings() {
       </div>
       <div className={card}>
         <div className="flex items-center gap-3">
-          <GoogleMark />
-          <h2 className="font-semibold text-white">Google</h2>
+          <ProviderMark kind={provider.kind} />
+          <h2 className="font-semibold text-white">{name}</h2>
         </div>
         <p className="break-all text-slate-400">
           {user.googleEmail
             ? `Connected as ${user.googleEmail}`
-            : "Connect Google to sign in to this account."}
+            : `Connect ${name} to sign in to this account.`}
         </p>
         {!user.googleEmail && !config.data?.googleEnabled && (
           <p className="text-slate-400">
-            Google sign-in is not configured on this server.
+            {name} sign-in is not configured on this server.
           </p>
         )}
         {google.busy && !google.readyEmail && (
-          <p role="status">Choose your Google account in your browser.</p>
+          <p role="status">Choose your {name} account in your browser.</p>
         )}
         {google.readyEmail && (
           <p>
@@ -157,12 +160,12 @@ export function AccountSettings() {
                   if (google.readyEmail) {
                     if (!(await google.completeLink(password))) return;
                     setMessage(
-                      "Google is connected. You can now sign in with Google or your password.",
+                      `${name} is connected. You can now sign in with ${name} or your password.`,
                     );
                   } else {
                     await disconnect.mutateAsync({ password });
                     setMessage(
-                      "Google is disconnected. Sign in with your email and password.",
+                      `${name} is disconnected. Sign in with your email and password.`,
                     );
                   }
                   setPassword("");
@@ -207,8 +210,8 @@ export function AccountSettings() {
                 : google.readyEmail
                   ? "Confirm connection"
                   : user.googleEmail
-                    ? "Disconnect Google"
-                    : "Connect Google"}
+                    ? `Disconnect ${name}`
+                    : `Connect ${name}`}
             </button>
           </form>
         )}
@@ -227,7 +230,7 @@ export function AccountSettings() {
         )}
         {user.googleEmail && !user.emailVerifiedAt && (
           <p className="text-slate-400">
-            Confirm your app email before disconnecting Google.
+            Confirm your app email before disconnecting {name}.
           </p>
         )}
       </div>
@@ -238,7 +241,7 @@ export function AccountSettings() {
             <h2 className="font-semibold text-white">Password</h2>
           </div>
           <p className="text-slate-400">
-            Set a password through email recovery before disconnecting Google.
+            Set a password through email recovery before disconnecting {name}.
           </p>
           {config.data?.emailEnabled ? (
             <button
@@ -262,7 +265,7 @@ export function AccountSettings() {
             </button>
           ) : (
             <p className="text-slate-400">
-              Email recovery is not configured on this server. Keep Google
+              Email recovery is not configured on this server. Keep {name}{" "}
               connected to sign in.
             </p>
           )}

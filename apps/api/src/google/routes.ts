@@ -48,7 +48,7 @@ export function googleRoutes(server: FastifyInstance, google: GoogleService) {
     "x-content-type-options": "nosniff",
   };
   const page = (message: string) =>
-    `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Google sign-in · Will Be Done</title></head><body><h1>Will Be Done</h1><p>${message}</p><p>You can close this tab and return to the app.</p></body></html>`;
+    `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>${escapeHtml(google.name)} sign-in · Will Be Done</title></head><body><h1>Will Be Done</h1><p>${message}</p><p>You can close this tab and return to the app.</p></body></html>`;
   const returnToApp = (
     reply: FastifyReply,
     id: string,

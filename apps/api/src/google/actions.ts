@@ -31,7 +31,7 @@ export const flowError = () =>
   new TRPCError({
     code: "BAD_REQUEST",
     message:
-      "This Google sign-in has expired or is no longer valid. Please try again.",
+      "This sign-in has expired or is no longer valid. Please try again.",
   });
 export const findFlow = selector({
   name: "findGoogleFlow",
@@ -153,7 +153,7 @@ export const finishCallback = action({
               emailAuthoritative: profile.emailAuthoritative,
               ...(completion ? { completionHash: hashSecret(completion) } : {}),
             }
-          : { error: error ?? "Google sign-in failed. Please try again." }),
+          : { error: error ?? "Sign-in failed. Please try again." }),
       },
     ]);
   },
@@ -221,6 +221,7 @@ export const completeGoogleFlow = action({
     tokenId: v.optional(v.string()),
     expectedPassword: v.optional(v.string()),
     emailConfig: v.optional(v.pass<EmailTemplateConfig>()),
+    providerName: v.optional(v.string()),
   },
   handler: function* ({
     id,
@@ -232,6 +233,7 @@ export const completeGoogleFlow = action({
     tokenId,
     expectedPassword,
     emailConfig,
+    providerName: name = "Google",
   }) {
     const flow = yield* requireFlow(id, now, secret);
     if (
@@ -261,18 +263,17 @@ export const completeGoogleFlow = action({
       if (!expectedPassword || current.password !== expectedPassword)
         throw new TRPCError({
           code: "BAD_REQUEST",
-          message: "Confirm your current password to connect Google.",
+          message: `Confirm your current password to connect ${name}.`,
         });
       if (owner && owner.id !== userId)
         throw new TRPCError({
           code: "CONFLICT",
-          message: "This Google account is already connected to another user.",
+          message: `This ${name} account is already connected to another user.`,
         });
       if (current.googleSubject && current.googleSubject !== flow.googleSubject)
         throw new TRPCError({
           code: "CONFLICT",
-          message:
-            "Disconnect your current Google account before connecting another.",
+          message: `Disconnect your current ${name} account before connecting another.`,
         });
       user = {
         ...current,
@@ -288,8 +289,7 @@ export const completeGoogleFlow = action({
       if (yield* getUserByNormalizedEmail({ email: flow.googleEmail }))
         throw new TRPCError({
           code: "CONFLICT",
-          message:
-            "An account with this email already exists. Sign in with your existing method, then connect Google in Account settings.",
+          message: `An account with this email already exists. Sign in with your existing method, then connect ${name} in Account settings.`,
         });
       user = {
         id: uuidv7(),
@@ -320,8 +320,15 @@ export const disconnectGoogle = action({
     tokenId: v.string(),
     expectedPassword: v.string(),
     now: v.number(),
+    providerName: v.optional(v.string()),
   },
-  handler: function* ({ userId, tokenId, expectedPassword, now }) {
+  handler: function* ({
+    userId,
+    tokenId,
+    expectedPassword,
+    now,
+    providerName = "Google",
+  }) {
     const user = yield* getUserById({ id: userId });
     const token = yield* getTokenById({ id: tokenId });
     if (!user || token?.userId !== userId)
@@ -333,7 +340,7 @@ export const disconnectGoogle = action({
     )
       throw new TRPCError({
         code: "PRECONDITION_FAILED",
-        message: "Confirm your email and password before disconnecting Google.",
+        message: `Confirm your email and password before disconnecting ${providerName}.`,
       });
     const { googleSubject: _subject, googleEmail: _email, ...rest } = user;
     yield* upsert(usersTable, [

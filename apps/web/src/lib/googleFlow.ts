@@ -65,12 +65,18 @@ export type GoogleFlowOutcome =
 
 const POLL_INTERVAL_MS = 2000;
 const MAX_CONSECUTIVE_POLL_FAILURES = 3;
-export const DEFAULT_GOOGLE_ERROR = "Google sign-in failed. Please try again.";
+export type SignInProvider = { kind: "google" | "oidc"; name: string };
+export const googleSignIn: SignInProvider = { kind: "google", name: "Google" };
+
+export const googleError = (name = "Google") =>
+  `${name} sign-in failed. Please try again.`;
+export const DEFAULT_GOOGLE_ERROR = googleError();
 
 export const runGoogleFlow = (
   intent: "signin" | "link",
   desktop: Window["desktopApi"],
   current: ActiveGoogleFlow,
+  name = "Google",
 ) =>
   Effect.gen(function* () {
     const api = yield* GoogleAuthApi;
@@ -91,7 +97,7 @@ export const runGoogleFlow = (
       if (!desktop.runGoogleAuth) {
         return yield* new GoogleFlowError({
           reason: "request_failed",
-          message: "Update the desktop app to continue with Google.",
+          message: `Update the desktop app to continue with ${name}.`,
         });
       }
       const runGoogleAuth = desktop.runGoogleAuth;
@@ -101,8 +107,7 @@ export const runGoogleFlow = (
         catch: (cause) =>
           new GoogleFlowError({
             reason: "request_failed",
-            message:
-              cause instanceof Error ? cause.message : DEFAULT_GOOGLE_ERROR,
+            message: cause instanceof Error ? cause.message : googleError(name),
           }),
       });
       if (!completion) {
@@ -110,7 +115,7 @@ export const runGoogleFlow = (
         const result = yield* api.poll({ id: flow.id, secret: flow.secret });
         return yield* new GoogleFlowError({
           reason: "google_error",
-          message: result.error ?? DEFAULT_GOOGLE_ERROR,
+          message: result.error ?? googleError(name),
         });
       }
       flow.completion = completion;
@@ -145,7 +150,7 @@ export const runGoogleFlow = (
       if (result.status === "error") {
         return yield* new GoogleFlowError({
           reason: "google_error",
-          message: result.error ?? DEFAULT_GOOGLE_ERROR,
+          message: result.error ?? googleError(name),
         });
       }
       if (result.status === "ready") {
@@ -171,7 +176,7 @@ export const runGoogleFlow = (
     }
     return yield* new GoogleFlowError({
       reason: "expired",
-      message: "Google sign-in expired. Please try again.",
+      message: `${name} sign-in expired. Please try again.`,
     });
   }).pipe(Effect.scoped);
 

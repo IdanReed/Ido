@@ -1300,6 +1300,7 @@ describe("real Fastify account endpoints", () => {
     expect(await disabled.getAuthConfig()).toEqual({
       emailEnabled: false,
       googleEnabled: false,
+      googleProvider: null,
       feedbackEnabled: false,
     });
     await expectRejection(

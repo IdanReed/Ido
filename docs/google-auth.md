@@ -92,3 +92,42 @@ automatically.
 If Google reports a redirect URI mismatch, compare its registered URI with
 the domain where sign-in started plus `/api/auth/google/callback`. Check the hostname,
 port, protocol, and trailing path exactly.
+
+## Generic OpenID Connect
+
+A server can use any OpenID Connect provider (Authentik, Keycloak, Authelia, …)
+instead of Google, never both: startup refuses both. It runs this same flow,
+callback path and account linking, and stores the provider's subject and email
+in the users' `googleSubject` and `googleEmail` fields. Every step above
+applies with the provider's name in place of Google.
+
+1. Create a confidential client using the authorization code flow, with the
+   `openid` and `email` scopes and this redirect URI:
+
+   ```text
+   https://app.example.com/api/auth/google/callback
+   ```
+
+   Give it a signing key. The server checks the ID token against the provider's
+   JWKS, so tokens signed with the client secret (HS256) are rejected.
+
+2. Set these variables on the API process:
+
+   ```sh
+   WBD_OIDC_ISSUER=https://auth.example.com/application/o/will-be-done/
+   WBD_OIDC_CLIENT_ID=your-client-id
+   WBD_OIDC_CLIENT_SECRET=your-client-secret
+   WBD_OIDC_PUBLIC_APP_URL=https://app.example.com
+   WBD_OIDC_NAME=Authentik   # the button label; defaults to SSO
+   ```
+
+   The issuer must equal the `issuer` in the provider's discovery document
+   exactly, trailing slash included. Set the first four together.
+
+3. The provider must send `email` and `email_verified: true`. The server treats
+   that email as confirmed, so trust the provider before enabling it.
+
+Discovery runs at the first sign-in, not at startup, and is retried after a
+failure, so the API starts while the provider is down. Changing the issuer
+orphans existing links: users sign in with their password and connect the new
+provider in Account settings, or you clear the old `googleSubject` values.

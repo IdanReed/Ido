@@ -96,6 +96,8 @@ export const googleRouter = (
           { userId: ctx.user.id, tokenId: ctx.tokenId! },
           input.password,
           analytics,
+          undefined,
+          google?.name,
         ),
       ),
   });

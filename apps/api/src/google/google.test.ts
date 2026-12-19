@@ -264,6 +264,35 @@ describe("Google accounts", () => {
     expect(await asyncDispatch(f.db, tokens({}))).toHaveLength(1);
   });
 
+  test("an OIDC server names its provider in auth config, errors, and analytics", async () => {
+    const f = await fixture(":memory:", usersTable, {
+      ...config,
+      oidc: { issuer: "https://idp.example.com/", name: "Authentik" },
+    });
+    expect(await f.publicCaller.getAuthConfig()).toMatchObject({
+      googleEnabled: true,
+      googleProvider: { kind: "oidc", name: "Authentik" },
+    });
+    await f.passwordAccount("person@gmail.com");
+    await rejects(
+      f.google.completeSignIn(await f.ready()),
+      "then connect Authentik in Account settings",
+    );
+    f.setProfile({
+      subject: "oidc-user",
+      email: "new@example.com",
+      emailAuthoritative: true,
+    });
+    const result = await f.google.completeSignIn(await f.ready());
+    expect(f.events).toEqual([
+      {
+        name: "user_signed_up",
+        distinctId: result.userId,
+        properties: { captcha_enabled: false, auth_method: "oidc" },
+      },
+    ]);
+  });
+
   test("linking requires the original session and current password, and preserves app email", async () => {
     const f = await fixture();
     const account = await f.passwordAccount();
@@ -1030,4 +1059,47 @@ test("Google configuration is optional, complete, and restricts public URLs", ()
       WBD_GOOGLE_PUBLIC_APP_URL: "http://localhost:5173",
     })!.appUrl,
   ).toBe("http://localhost:5173");
+});
+
+test("OIDC configuration is complete, exclusive with Google, and keeps the issuer exact", () => {
+  const oidc = {
+    WBD_OIDC_ISSUER: "https://auth.example.com/application/o/app/",
+    WBD_OIDC_CLIENT_ID: "id",
+    WBD_OIDC_CLIENT_SECRET: "secret",
+    WBD_OIDC_PUBLIC_APP_URL: "https://todo.example.com",
+  };
+  expect(parseGoogleConfig(oidc)).toEqual({
+    clientId: "id",
+    clientSecret: "secret",
+    appUrl: "https://todo.example.com",
+    oidc: { issuer: oidc.WBD_OIDC_ISSUER, name: "SSO" },
+  });
+  expect(
+    parseGoogleConfig({ ...oidc, WBD_OIDC_NAME: " Authentik " })!.oidc!.name,
+  ).toBe("Authentik");
+  expect(() =>
+    parseGoogleConfig({ WBD_OIDC_ISSUER: oidc.WBD_OIDC_ISSUER }),
+  ).toThrow("together");
+  for (const issuer of [
+    "http://auth.example.com/",
+    "not a url",
+    "https://auth.example.com/?x=1",
+  ])
+    expect(() =>
+      parseGoogleConfig({ ...oidc, WBD_OIDC_ISSUER: issuer }),
+    ).toThrow("WBD_OIDC_ISSUER");
+  expect(() =>
+    parseGoogleConfig({
+      ...oidc,
+      WBD_OIDC_PUBLIC_APP_URL: "https://todo.example.com/app",
+    }),
+  ).toThrow("WBD_OIDC_PUBLIC_APP_URL");
+  expect(() =>
+    parseGoogleConfig({
+      ...oidc,
+      WBD_GOOGLE_CLIENT_ID: "id",
+      WBD_GOOGLE_CLIENT_SECRET: "secret",
+      WBD_GOOGLE_PUBLIC_APP_URL: "https://todo.example.com",
+    }),
+  ).toThrow("not both");
 });

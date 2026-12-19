@@ -117,6 +117,9 @@ importers:
       ioredis:
         specifier: ^6.0.0
         version: 6.0.0
+      jose:
+        specifier: ^6.2.19
+        version: 6.2.19
       posthog-node:
         specifier: ^5.51.2
         version: 5.51.2

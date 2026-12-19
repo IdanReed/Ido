@@ -101,6 +101,31 @@ Set all three together. The address must use HTTPS, except on `localhost`, and
 have no path such as `/app`. The desktop app signs in with Google
 through the same server.
 
+## Single sign-on (OpenID Connect)
+
+Instead of Google, the sign-in page can offer your own identity provider, such
+as Authentik, Keycloak, or Authelia:
+
+1. In the provider, create a confidential OAuth2/OpenID client with a signing
+   key, the `openid` and `email` scopes, and your server's address followed by
+   `/api/auth/google/callback` as the redirect URI, for example
+   `https://todo.example.com/api/auth/google/callback`.
+2. Pass the provider's issuer URL, the client ID and secret, your server's
+   address, and the button label to the container, and recreate it:
+
+   ```sh
+   -e WBD_OIDC_ISSUER=https://auth.example.com/application/o/will-be-done/ \
+   -e WBD_OIDC_CLIENT_ID=<client id> \
+   -e WBD_OIDC_CLIENT_SECRET=<client secret> \
+   -e WBD_OIDC_PUBLIC_APP_URL=https://todo.example.com \
+   -e WBD_OIDC_NAME=Authentik
+   ```
+
+Set the first four together, and copy the issuer exactly as the provider shows
+it, trailing slash included. The provider must report users' emails as
+verified. A server offers Google or your provider, not both. Existing accounts
+connect the provider from Account settings.
+
 ## Calendar connections
 
 The server fetches events from the calendars users connect, so it stores their

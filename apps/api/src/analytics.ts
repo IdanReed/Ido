@@ -1,6 +1,6 @@
 import { PostHog } from "posthog-node";
 
-export type AuthMethod = "password" | "google";
+export type AuthMethod = "password" | "google" | "oidc";
 
 export type BackendAnalyticsEvent =
   | {

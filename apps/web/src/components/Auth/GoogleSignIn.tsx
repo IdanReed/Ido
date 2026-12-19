@@ -1,8 +1,10 @@
 import { useQuery } from "@tanstack/react-query";
+import { KeyRound } from "lucide-react";
 import { useTRPC } from "@/lib/trpc";
 import { isDemoMode } from "@/lib/demoMode";
 import { useGoogleFlow } from "@/hooks/useGoogleFlow";
 import type { GoogleAuthSource } from "@/lib/analytics";
+import { googleSignIn, type SignInProvider } from "@/lib/googleFlow";
 
 export function GoogleMark() {
   return (
@@ -27,6 +29,14 @@ export function GoogleMark() {
   );
 }
 
+export function ProviderMark({ kind }: { kind: SignInProvider["kind"] }) {
+  return kind === "google" ? (
+    <GoogleMark />
+  ) : (
+    <KeyRound className="h-5 w-5" aria-hidden="true" />
+  );
+}
+
 export function GoogleSignIn({
   source,
 }: {
@@ -36,7 +46,8 @@ export function GoogleSignIn({
   const config = useQuery(
     trpc.getAuthConfig.queryOptions(undefined, { enabled: !isDemoMode() }),
   );
-  const google = useGoogleFlow("signin", source);
+  const provider = config.data?.googleProvider ?? googleSignIn;
+  const google = useGoogleFlow("signin", source, provider.name);
   if (isDemoMode() || !config.data?.googleEnabled) return null;
   return (
     <div className="mb-6 space-y-3">
@@ -46,18 +57,20 @@ export function GoogleSignIn({
         onClick={() => void google.start()}
         className="flex w-full cursor-pointer items-center justify-center gap-3 rounded-lg border border-[#747775] bg-[#131314] px-4 py-3 text-sm font-medium text-[#e3e3e3] hover:bg-[#252628] disabled:opacity-60"
       >
-        <GoogleMark />
-        Continue with Google
+        <ProviderMark kind={provider.kind} />
+        Continue with {provider.name}
       </button>
       {google.busy && (
         <div className="text-center text-sm text-slate-300">
-          <p role="status">Finish signing in with Google in your browser.</p>
+          <p role="status">
+            Finish signing in with {provider.name} in your browser.
+          </p>
           <button
             type="button"
             className="mt-2 cursor-pointer underline"
             onClick={google.cancel}
           >
-            Cancel Google sign-in
+            Cancel {provider.name} sign-in
           </button>
         </div>
       )}
