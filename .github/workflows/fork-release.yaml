@@ -6,7 +6,7 @@ name: Fork release
 on:
   push:
     tags:
-      - "idun-v*"
+      - "ido-v*"
   workflow_dispatch:
 
 permissions:
@@ -27,8 +27,8 @@ jobs:
         id: names
         run: |
           echo "image=${REGISTRY}/${GITHUB_REPOSITORY,,}" >> "$GITHUB_OUTPUT"
-          if [[ "$GITHUB_REF" == refs/tags/idun-v* ]]; then
-            echo "version=${GITHUB_REF#refs/tags/idun-v}" >> "$GITHUB_OUTPUT"
+          if [[ "$GITHUB_REF" == refs/tags/ido-v* ]]; then
+            echo "version=${GITHUB_REF#refs/tags/ido-v}" >> "$GITHUB_OUTPUT"
           else
             echo "version=${GITHUB_SHA::8}" >> "$GITHUB_OUTPUT"
           fi

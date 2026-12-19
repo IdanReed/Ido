@@ -48,7 +48,7 @@ export function googleRoutes(server: FastifyInstance, google: GoogleService) {
     "x-content-type-options": "nosniff",
   };
   const page = (message: string) =>
-    `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>${escapeHtml(google.name)} sign-in · Will Be Done</title></head><body><h1>Will Be Done</h1><p>${message}</p><p>You can close this tab and return to the app.</p></body></html>`;
+    `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>${escapeHtml(google.name)} sign-in · Ido</title></head><body><h1>Ido</h1><p>${message}</p><p>You can close this tab and return to the app.</p></body></html>`;
   const returnToApp = (
     reply: FastifyReply,
     id: string,
@@ -74,7 +74,7 @@ export function googleRoutes(server: FastifyInstance, google: GoogleService) {
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width">
-  <title>Will Be Done</title>
+  <title>Ido</title>
   <style nonce="${nonce}">
     body { font-family: system-ui, sans-serif; margin: 2rem; }
     main { visibility: hidden; animation: reveal 0s 1.5s forwards; }
@@ -84,7 +84,7 @@ export function googleRoutes(server: FastifyInstance, google: GoogleService) {
 <body>
   <main>
     <p>If you haven’t returned to the app automatically:</p>
-    <a href="${escapeHtml(appUrl)}">Return to Will Be Done</a>
+    <a href="${escapeHtml(appUrl)}">Return to Ido</a>
   </main>
   <script nonce="${nonce}">${script}</script>
 </body>

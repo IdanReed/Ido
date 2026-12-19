@@ -165,7 +165,7 @@ test("signup stays usable; confirmation and recovery complete through email link
     .poll(
       async () =>
         (await readMail(request, user.email)).filter(
-          (mail) => mail.subject === "Welcome to Will Be Done",
+          (mail) => mail.subject === "Welcome to Ido",
         ).length,
     )
     .toBe(1);

@@ -1,3 +1,10 @@
+# Ido
+
+Ido is a personal fork of [Will Be Done](https://github.com/will-be-done/will-be-done)
+that adds sign-in through any OpenID Connect provider and task assignees in
+shared spaces. Releases are tagged `ido-v<upstream version>-<n>` and published
+to `ghcr.io/idanreed/ido`. The rest of this README is upstream's.
+
 # Will Be Done
 
 **An offline-first, self-hosted task planner built around a visual weekly timeline.**

@@ -246,7 +246,7 @@ export function PwaUpdateController() {
     toast.dismiss(UPDATE_TOAST_ID);
     toast("Update required", {
       id: REQUIRED_UPDATE_TOAST_ID,
-      description: "Update Will Be Done to resume synchronization.",
+      description: "Update Ido to resume synchronization.",
       duration: Infinity,
       dismissible: false,
       action: {

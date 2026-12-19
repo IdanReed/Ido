@@ -28,7 +28,7 @@ function claudeDesktopConfig(token: string) {
   return JSON.stringify(
     {
       mcpServers: {
-        "will-be-done": {
+        ido: {
           command: "npx",
           args: [
             "-y",

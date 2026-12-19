@@ -295,7 +295,7 @@ function LoginPage() {
               Welcome back
             </h1>
             <p className="mt-2 text-[14px] text-slate-400">
-              Sign in to continue to Will Be Done
+              Sign in to continue to Ido
             </p>
           </div>
 

@@ -57,7 +57,7 @@ function LinkProblem({ children }: { children: React.ReactNode }) {
         </h1>
         <p role="alert">{children}</p>
         <Link className="inline-block text-blue-400" to="/">
-          Go to Will Be Done
+          Go to Ido
         </Link>
       </div>
     </StandalonePage>

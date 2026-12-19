@@ -92,7 +92,7 @@ export function AccountEmailPage({
       />
       <main className="relative w-full max-w-md">
         <p className="mb-3 text-center text-sm font-semibold text-blue-400">
-          Will Be Done
+          Ido
         </p>
         <h1 className="mb-8 text-center text-2xl font-bold">{title}</h1>
         <div className="rounded-lg bg-white/[0.03] p-8 ring-1 ring-white/[0.06]">

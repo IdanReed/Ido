@@ -196,7 +196,7 @@ test("desktop sign-in opens Google directly and finishes through the loopback li
   const loopback = new Promise<URL>((resolve) => (returned = resolve));
   const listener = createServer((request, response) => {
     returned(new URL(request.url!, "http://127.0.0.1"));
-    response.end("Return to Will Be Done");
+    response.end("Return to Ido");
   });
   await new Promise<void>((resolve) =>
     listener.listen(0, "127.0.0.1", resolve),
@@ -261,7 +261,7 @@ test("a return link remains when closing the popup and notifying the app are blo
   const popup = await opened;
   const subject = randomUUID();
   await approve(popup, `fallback-${subject}@gmail.com`, subject);
-  const link = popup.getByRole("link", { name: "Return to Will Be Done" });
+  const link = popup.getByRole("link", { name: "Return to Ido" });
   await expect(link).toBeVisible();
   await expect(link).toHaveAttribute("href", new URL(page.url()).origin);
   await expect(page).toHaveURL(/\/spaces\/?$/);

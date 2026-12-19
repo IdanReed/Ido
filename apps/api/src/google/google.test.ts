@@ -777,7 +777,7 @@ describe("Google accounts", () => {
             expect(callback.body).not.toContain(flow.secret);
             expect(callback.body).not.toContain("<h1>");
             expect(callback.statusCode).toBe(200);
-            expect(callback.body).toContain("Return to Will Be Done</a>");
+            expect(callback.body).toContain("Return to Ido</a>");
             const nonce = callback.body.match(/nonce="([\w-]+)"/)![1];
             expect(callback.headers["content-security-policy"]).toContain(
               `script-src 'nonce-${nonce}'`,

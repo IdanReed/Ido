@@ -85,8 +85,8 @@ export function createServer({
     openapi: {
       openapi: "3.1.0",
       info: {
-        title: "Will Be Done API",
-        description: "Public HTTP API for Will Be Done.",
+        title: "Ido API",
+        description: "Public HTTP API for Ido.",
         version: "1.0.0",
       },
       components: {
@@ -107,7 +107,7 @@ export function createServer({
   server.register(scalarApiReference, {
     routePrefix: "/api/docs",
     configuration: {
-      title: "Will Be Done API",
+      title: "Ido API",
       content: () => server.swagger(),
       persistAuth: true,
       authentication: {

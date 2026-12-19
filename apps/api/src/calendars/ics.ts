@@ -16,7 +16,7 @@ const TIME_PROPERTIES = [
 const newCalendar = () => {
   const calendar = new ICAL.Component("vcalendar");
   calendar.addPropertyWithValue("version", "2.0");
-  calendar.addPropertyWithValue("prodid", "-//Will Be Done//Calendar//EN");
+  calendar.addPropertyWithValue("prodid", "-//Ido//Calendar//EN");
   return calendar;
 };
 

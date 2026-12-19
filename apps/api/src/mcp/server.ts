@@ -41,7 +41,7 @@ import {
 
 const maxBatch = 100;
 
-const instructions = `Will Be Done is a task manager.
+const instructions = `Ido is a task manager.
 - Folder: groups projects in the sidebar. Folders and projects nest in one tree.
 - Project: contains ordered sections; one project is the inbox.
 - Section: contains tasks, notes and recurring templates.
@@ -128,7 +128,7 @@ function toolError(error: unknown): CallToolResult {
 
 export function createMcpServer(caller: McpCaller) {
   const server = new McpServer(
-    { name: "will-be-done", version: "1.0.0" },
+    { name: "ido", version: "1.0.0" },
     { instructions, maxToolInputElements: 10_000 },
   );
 

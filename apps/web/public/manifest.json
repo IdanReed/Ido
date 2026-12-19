@@ -1,6 +1,6 @@
 {
-  "name": "Will Be Done",
-  "short_name": "Will Be Done",
+  "name": "Ido",
+  "short_name": "Ido",
   "description": "Open source weekly planner and task manager with kanban boards, drag & drop, vim keybindings, and self-hosting via Docker.",
   "start_url": "./",
   "display": "standalone",

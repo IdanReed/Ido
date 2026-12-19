@@ -64,7 +64,7 @@ function radicaleCalendar(request: APIRequestContext) {
         [
           "BEGIN:VCALENDAR",
           "VERSION:2.0",
-          "PRODID:-//Will Be Done//E2E//EN",
+          "PRODID:-//Ido//E2E//EN",
           "BEGIN:VEVENT",
           `UID:${uid}`,
           `DTSTAMP:${icsTime(new Date())}`,

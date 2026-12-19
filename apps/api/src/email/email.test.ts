@@ -51,7 +51,7 @@ import { createFeedbackService } from "./feedback";
 
 const config: EmailConfig = {
   apiKey: "test-only",
-  from: "Will Be Done <accounts@example.com>",
+  from: "Ido <accounts@example.com>",
   appUrl: "https://app.example.com",
 };
 const tables = [usersTable, tokensTable, ...accountEmailTables];
@@ -448,7 +448,7 @@ for (const engine of ["memory", "sqlite"])
       await worker.runOnce();
       expect(messages.map((m) => m.subject)).toEqual([
         "Confirm your email",
-        "Welcome to Will Be Done",
+        "Welcome to Ido",
       ]);
       expect(await service.requestVerification(account.userId)).toEqual({
         queued: false,
@@ -972,7 +972,7 @@ describe("configuration and templates", () => {
         kind === "emailChange" ? "new@example.com" : undefined,
       );
       expect(payload.text).toContain(config.appUrl);
-      expect(payload.html).toContain("Will Be Done");
+      expect(payload.html).toContain("Ido");
       if (
         kind === "verification" ||
         kind === "passwordReset" ||
@@ -1246,9 +1246,9 @@ describe("real Fastify account endpoints", () => {
       ).status,
     ).toBe(200);
     await worker.runOnce();
-    expect(
-      messages.filter((m) => m.subject === "Welcome to Will Be Done"),
-    ).toHaveLength(1);
+    expect(messages.filter((m) => m.subject === "Welcome to Ido")).toHaveLength(
+      1,
+    );
     expect(
       messages.filter((m) => m.subject === "Your password was changed"),
     ).toHaveLength(1);

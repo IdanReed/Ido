@@ -180,7 +180,7 @@ function SignupPage() {
               Create your account
             </h1>
             <p className="mt-2 text-[14px] text-slate-400">
-              Start organizing your week with Will Be Done
+              Start organizing your week with Ido
             </p>
           </div>
 

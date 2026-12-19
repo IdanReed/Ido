@@ -56,7 +56,7 @@ describe("API documentation", () => {
       expect(openApiDocument).toMatchObject({
         openapi: "3.1.0",
         info: {
-          title: "Will Be Done API",
+          title: "Ido API",
         },
       });
       expect(openApiDocument.paths).toMatchObject({
