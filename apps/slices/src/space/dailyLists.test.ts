@@ -21,7 +21,14 @@ import {
   dailyListGetIds,
   dailyListIdsByDates,
 } from "./dailyLists";
-import { DailyList, dailyEntriesTable, dailyListsTable } from "./tables";
+import {
+  DailyList,
+  dailyEntriesTable,
+  dailyListsTable,
+  projectSectionsTable,
+  projectsTable,
+  tasksTable,
+} from "./tables";
 
 const selector = createSelector();
 
@@ -43,7 +50,15 @@ function createDB() {
   const spaceId = "a0000000-0000-4000-8000-000000000001";
   const db = new DB(driver, { traits: [dbIdTrait("space", spaceId)] });
 
-  execSync(db.loadTables([dailyListsTable, dailyEntriesTable]));
+  execSync(
+    db.loadTables([
+      dailyListsTable,
+      dailyEntriesTable,
+      tasksTable,
+      projectSectionsTable,
+      projectsTable,
+    ]),
+  );
 
   return db;
 }

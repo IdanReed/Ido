@@ -104,6 +104,14 @@ const ProjectTreeParentIdInputSchema = z
     "A folder or project (not the inbox) to nest under, or null for the top level",
   );
 
+const AssigneeSchema = z
+  .string()
+  .nullable()
+  .describe(
+    "The space member (user ID) expected to do it, or null when anyone can",
+  );
+const AssigneeInputSchema = z.string().min(1).nullable().optional();
+
 export const ProjectSchema = z.object({
   id: z.string().describe("Project identifier"),
   title: z.string(),
@@ -116,6 +124,9 @@ export const ProjectSchema = z.object({
       "Image attachment, or built-in photo (`preset:<id>`), shown behind the project's board",
     ),
   isInbox: z.boolean(),
+  defaultAssignee: AssigneeSchema.describe(
+    "The member a task with no assignee gets when it is first scheduled, or null for a shared project",
+  ),
   createdBy: CreatedBySchema,
   createdByAgent: CreatedByAgentSchema,
   parentId: ProjectTreeParentIdSchema,
@@ -181,6 +192,7 @@ export const UpdateProjectBodySchema = z
     parentId: ProjectTreeParentIdInputSchema.describe(
       "A folder or project (not the inbox) to move under as its last child, or null for the top level",
     ),
+    defaultAssignee: AssigneeInputSchema,
   })
   .strict()
   .refine((body) => Object.keys(body).length > 0, {
@@ -400,6 +412,7 @@ export const TaskSchema = z.object({
     .string()
     .nullable()
     .describe("Image attachment shown on the task card, or null for no cover"),
+  assignee: AssigneeSchema,
 });
 
 export const TaskTemplateSchema = z.object({
@@ -415,6 +428,7 @@ export const TaskTemplateSchema = z.object({
     "Time given to generated tasks for daily or coarser rules",
   ),
   durationMinutes: DurationMinutesSchema.nullable(),
+  assignee: AssigneeSchema,
   createdBy: CreatedBySchema,
   createdByAgent: CreatedByAgentSchema,
   createdAt: z.number().int().nonnegative(),
@@ -448,6 +462,7 @@ export const UpdateTaskTemplateBodySchema = z
     repeatRuleDtStart: z.number().int().nonnegative().optional(),
     time: TaskTimeSchema.nullable().optional(),
     durationMinutes: DurationMinutesSchema.nullable().optional(),
+    assignee: AssigneeInputSchema,
   })
   .strict()
   .refine((body) => Object.keys(body).length > 0, {
@@ -680,6 +695,7 @@ export const UpdateTaskBodySchema = z
       ),
     durationMinutes: DurationMinutesSchema.nullable().optional(),
     coverAttachmentId: z.string().nullable().optional(),
+    assignee: AssigneeInputSchema,
   })
   .strict()
   .refine((body) => Object.keys(body).length > 0, {

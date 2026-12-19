@@ -3,6 +3,7 @@ import {
   clearTaskSchedule,
   createProjectSection,
   createSectionTask,
+  createTaskTemplate,
   deleteTask,
   getTask,
   listDailyListItems,
@@ -11,12 +12,15 @@ import {
   listTasks,
   moveTask,
   scheduleTask,
+  updateProject,
   updateTask,
+  updateTaskTemplate,
 } from "../generated/v1-client";
 import {
   createAuthorization,
   createSectionFixture,
   expectResponseStatus,
+  userIdOf,
 } from "./harness";
 import { coverOperation } from "./operationCoverage";
 
@@ -297,5 +301,78 @@ test("stores a schedule time and a duration estimate on tasks", async () => {
   expect(
     (await updateTask(space.id, task.id, { durationMinutes: 0 }, options))
       .status,
+  ).toBe(400);
+});
+
+test("assigns tasks and templates, and gives scheduled tasks the project's owner", async () => {
+  const authorization = await createAuthorization();
+  const me = await userIdOf(authorization);
+  const { space, project, projectSection, options } =
+    await createSectionFixture(authorization);
+  const create = async (title: string) =>
+    expectResponseStatus(
+      await createSectionTask(space.id, projectSection.id, { title }, options),
+      201,
+    ).data.task;
+
+  const mine = await create("Mine");
+  expect(mine.assignee).toBeNull();
+  expect(
+    expectResponseStatus(
+      await updateTask(space.id, mine.id, { assignee: me }, options),
+      200,
+    ).data.task.assignee,
+  ).toBe(me);
+
+  const owned = expectResponseStatus(
+    await updateProject(space.id, project.id, { defaultAssignee: me }, options),
+    200,
+  ).data.project;
+  expect(owned.defaultAssignee).toBe(me);
+
+  const unset = await create("Unset");
+  const anyone = await create("Anyone");
+  expectResponseStatus(
+    await updateTask(space.id, anyone.id, { assignee: null }, options),
+    200,
+  );
+  for (const task of [unset, anyone])
+    expectResponseStatus(
+      await scheduleTask(space.id, task.id, { date: "2035-03-01" }, options),
+      200,
+    );
+  const assigneeOf = async (id: string) =>
+    expectResponseStatus(await getTask(space.id, id, options), 200).data.task
+      .assignee;
+  expect(await assigneeOf(unset.id)).toBe(me);
+  expect(await assigneeOf(anyone.id)).toBeNull();
+
+  const template = expectResponseStatus(
+    await createTaskTemplate(
+      space.id,
+      projectSection.id,
+      {
+        title: "Chore",
+        repeatRule: "FREQ=DAILY;INTERVAL=1",
+        repeatRuleDtStart: Date.UTC(2200, 0, 1),
+      },
+      options,
+    ),
+    201,
+  ).data.template;
+  expect(
+    expectResponseStatus(
+      await updateTaskTemplate(
+        space.id,
+        template.id,
+        { assignee: me },
+        options,
+      ),
+      200,
+    ).data.template.assignee,
+  ).toBe(me);
+
+  expect(
+    (await updateTask(space.id, mine.id, { assignee: "" }, options)).status,
   ).toBe(400);
 });

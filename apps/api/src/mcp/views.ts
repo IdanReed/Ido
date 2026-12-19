@@ -378,6 +378,15 @@ function taskLine(task: Task, context: TaskContext) {
   if (context.stashed.has(task.id)) parts.push("stash");
   if (task.nature && task.nature !== "unknown") parts.push(task.nature);
   if (task.durationMinutes) parts.push(`${task.durationMinutes}m`);
+  if (task.assignee) {
+    parts.push(
+      `for ${
+        task.assignee === context.creators.callerId
+          ? "you"
+          : (context.creators.emails.get(task.assignee) ?? "another member")
+      }`,
+    );
+  }
   const checklist = context.checklist.get(task.id);
   if (checklist) parts.push(`checklist ${checklist.done}/${checklist.total}`);
   const location = context.locations.get(task.projectSectionId);

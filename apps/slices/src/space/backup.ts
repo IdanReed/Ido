@@ -99,6 +99,7 @@ interface ProjectSectionBackup {
 
 interface TaskBackup {
   coverAttachmentId?: string | null;
+  assignee?: string | null;
   id: string;
   title: string;
   content?: string;
@@ -125,6 +126,7 @@ interface ProjectBackup {
   color?: string | null;
   isInbox: boolean;
   parentId?: string | null;
+  defaultAssignee?: string | null;
   orderToken: string;
   createdAt: number;
 }
@@ -155,6 +157,7 @@ interface DailyEntryBackup {
 
 interface TaskTemplateBackup {
   coverAttachmentId?: string | null;
+  assignee?: string | null;
   id: string;
   title: string;
   content?: string;
@@ -328,6 +331,7 @@ const backupSchema = v.object({
       templateId: v.union(v.string(), v.null()),
       templateDate: v.union(v.number(), v.null()),
       coverAttachmentId: v.optional(v.union(v.string(), v.null())),
+      assignee: v.optional(v.union(v.string(), v.null())),
       durationMinutes: v.optional(v.number()),
       dailyListId: v.optional(v.union(v.string(), v.null())),
       dailyListOrderToken: v.optional(v.union(v.string(), v.null())),
@@ -341,6 +345,7 @@ const backupSchema = v.object({
       color: v.optional(v.union(v.string(), v.null())),
       isInbox: v.boolean(),
       parentId: v.optional(v.union(v.string(), v.null())),
+      defaultAssignee: v.optional(v.union(v.string(), v.null())),
       orderToken: v.string(),
       createdAt: v.number(),
       createdBy: v.optional(v.string()),
@@ -380,6 +385,7 @@ const backupSchema = v.object({
       projectSectionId: v.string(),
       time: v.optional(v.string()),
       durationMinutes: v.optional(v.number()),
+      assignee: v.optional(v.union(v.string(), v.null())),
     }),
   ),
   projectSections: v.array(
@@ -748,6 +754,9 @@ const getNewModels = action({
         ...(projectBackup.parentId == null
           ? {}
           : { parentId: projectBackup.parentId }),
+        ...(projectBackup.defaultAssignee == null
+          ? {}
+          : { defaultAssignee: projectBackup.defaultAssignee }),
         orderToken: projectBackup.orderToken,
         createdAt: projectBackup.createdAt,
         ...creatorOf(projectBackup),
@@ -828,6 +837,9 @@ const getNewModels = action({
         ...(taskBackup.coverAttachmentId === undefined
           ? {}
           : { coverAttachmentId: taskBackup.coverAttachmentId }),
+        ...(taskBackup.assignee === undefined
+          ? {}
+          : { assignee: taskBackup.assignee }),
         ...(durationMinutes === undefined ? {} : { durationMinutes }),
       };
 
@@ -890,6 +902,9 @@ const getNewModels = action({
         ...(templateBackup.coverAttachmentId === undefined
           ? {}
           : { coverAttachmentId: templateBackup.coverAttachmentId }),
+        ...(templateBackup.assignee === undefined
+          ? {}
+          : { assignee: templateBackup.assignee }),
         projectSectionId: section.id,
         ...(time === undefined ? {} : { time }),
         ...(durationMinutes === undefined ? {} : { durationMinutes }),
@@ -1316,6 +1331,7 @@ export const getSpaceBackup = selector({
         ...(task.coverAttachmentId === undefined
           ? {}
           : { coverAttachmentId: task.coverAttachmentId }),
+        ...(task.assignee === undefined ? {} : { assignee: task.assignee }),
         projectSectionId: task.projectSectionId,
         content: task.content || "",
         ...(task.durationMinutes == null
@@ -1329,6 +1345,9 @@ export const getSpaceBackup = selector({
         ...(project.color == null ? {} : { color: project.color }),
         isInbox: project.isInbox,
         ...(project.parentId == null ? {} : { parentId: project.parentId }),
+        ...(project.defaultAssignee == null
+          ? {}
+          : { defaultAssignee: project.defaultAssignee }),
         orderToken: project.orderToken,
         createdAt: project.createdAt,
         ...keepCreatedBy(project),
@@ -1367,6 +1386,9 @@ export const getSpaceBackup = selector({
         ...(template.coverAttachmentId === undefined
           ? {}
           : { coverAttachmentId: template.coverAttachmentId }),
+        ...(template.assignee === undefined
+          ? {}
+          : { assignee: template.assignee }),
         projectSectionId: template.projectSectionId,
         ...(template.time == null ? {} : { time: template.time }),
         ...(template.durationMinutes == null

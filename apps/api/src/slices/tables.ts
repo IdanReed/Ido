@@ -10,6 +10,10 @@ export const usersTable = defineTable("users", {
   createdAt: v.string(),
   updatedAt: v.string(),
   emailVerifiedAt: v.optional(v.string()),
+  // The name and projectColors key other space members see on assigned
+  // tasks; absent until set, when the name is the email's local part.
+  displayName: v.optional(v.string()),
+  color: v.optional(v.string()),
 })
   .index("byIds", ["id"])
   .index("byEmail", ["email"])

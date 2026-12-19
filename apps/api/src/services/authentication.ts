@@ -7,6 +7,9 @@ import { validateToken } from "../slices/authSlice";
 export interface AuthenticatedUser {
   id: string;
   email: string;
+  // Copied into each space's member profile (see sharing/memberProfiles.ts).
+  name?: string;
+  color?: string;
   // Set when the token belongs to an AI assistant.
   agentId?: string;
 }
@@ -59,6 +62,8 @@ export async function authenticateBearerToken(
     return {
       id: user.id,
       email: user.email,
+      ...(user.displayName !== undefined ? { name: user.displayName } : {}),
+      ...(user.color !== undefined ? { color: user.color } : {}),
       ...(agentId !== undefined ? { agentId } : {}),
     };
   } catch (error) {

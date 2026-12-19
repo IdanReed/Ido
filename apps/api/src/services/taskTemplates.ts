@@ -28,6 +28,7 @@ export interface TaskTemplateUpdates {
   repeatRuleDtStart?: number;
   time?: string | null;
   durationMinutes?: number | null;
+  assignee?: string | null;
 }
 
 const replaceTaskTemplate = action({
@@ -61,6 +62,7 @@ async function applyUpdates(
     ...(updates.durationMinutes === undefined
       ? {}
       : { durationMinutes: updates.durationMinutes }),
+    ...(updates.assignee === undefined ? {} : { assignee: updates.assignee }),
   };
   if (updates.content === null) delete proposed.content;
   if (updates.nature === null) delete proposed.nature;

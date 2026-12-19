@@ -21,6 +21,7 @@ export interface PublicTaskTemplate {
   repeatRuleDtStart: number;
   time: string | null;
   durationMinutes: number | null;
+  assignee: string | null;
   createdBy: string | null;
   createdByAgent: string | null;
   createdAt: number;
@@ -67,6 +68,7 @@ export function toPublicTaskTemplate(
     repeatRuleDtStart: template.repeatRuleDtStart,
     time: template.time ?? null,
     durationMinutes: template.durationMinutes ?? null,
+    assignee: template.assignee ?? null,
     createdBy: template.createdBy ?? null,
     createdByAgent: template.createdByAgent ?? null,
     createdAt: template.createdAt,

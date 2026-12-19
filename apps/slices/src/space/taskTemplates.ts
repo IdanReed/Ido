@@ -113,6 +113,7 @@ const templateToTask = selector({
       ...(tmpl.coverAttachmentId === undefined
         ? {}
         : { coverAttachmentId: tmpl.coverAttachmentId }),
+      ...(tmpl.assignee === undefined ? {} : { assignee: tmpl.assignee }),
     } satisfies Task;
   },
 });
@@ -640,6 +641,7 @@ export const createTaskTemplateFromTask = action({
       ...(task.coverAttachmentId === undefined
         ? {}
         : { coverAttachmentId: task.coverAttachmentId }),
+      ...(task.assignee === undefined ? {} : { assignee: task.assignee }),
       ...data,
       id: newId,
     };

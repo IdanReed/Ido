@@ -941,6 +941,10 @@
                             "description": "Image attachment, or built-in photo (`preset:<id>`), shown behind the project's board"
                           },
                           "isInbox": { "type": "boolean" },
+                          "defaultAssignee": {
+                            "anyOf": [{ "type": "string" }, { "type": "null" }],
+                            "description": "The member a task with no assignee gets when it is first scheduled, or null for a shared project"
+                          },
                           "createdBy": {
                             "anyOf": [{ "type": "string" }, { "type": "null" }],
                             "description": "ID of the user who created it; null when unknown"
@@ -967,6 +971,7 @@
                           "color",
                           "backgroundAttachmentId",
                           "isInbox",
+                          "defaultAssignee",
                           "createdBy",
                           "createdByAgent",
                           "parentId",
@@ -1284,6 +1289,10 @@
                           "description": "Image attachment, or built-in photo (`preset:<id>`), shown behind the project's board"
                         },
                         "isInbox": { "type": "boolean" },
+                        "defaultAssignee": {
+                          "anyOf": [{ "type": "string" }, { "type": "null" }],
+                          "description": "The member a task with no assignee gets when it is first scheduled, or null for a shared project"
+                        },
                         "createdBy": {
                           "anyOf": [{ "type": "string" }, { "type": "null" }],
                           "description": "ID of the user who created it; null when unknown"
@@ -1310,6 +1319,7 @@
                         "color",
                         "backgroundAttachmentId",
                         "isInbox",
+                        "defaultAssignee",
                         "createdBy",
                         "createdByAgent",
                         "parentId",
@@ -1534,6 +1544,10 @@
                           "description": "Image attachment, or built-in photo (`preset:<id>`), shown behind the project's board"
                         },
                         "isInbox": { "type": "boolean" },
+                        "defaultAssignee": {
+                          "anyOf": [{ "type": "string" }, { "type": "null" }],
+                          "description": "The member a task with no assignee gets when it is first scheduled, or null for a shared project"
+                        },
                         "createdBy": {
                           "anyOf": [{ "type": "string" }, { "type": "null" }],
                           "description": "ID of the user who created it; null when unknown"
@@ -1560,6 +1574,7 @@
                         "color",
                         "backgroundAttachmentId",
                         "isInbox",
+                        "defaultAssignee",
                         "createdBy",
                         "createdByAgent",
                         "parentId",
@@ -1762,6 +1777,12 @@
                       { "type": "string", "minLength": 1 },
                       { "type": "null" }
                     ]
+                  },
+                  "defaultAssignee": {
+                    "anyOf": [
+                      { "type": "string", "minLength": 1 },
+                      { "type": "null" }
+                    ]
                   }
                 },
                 "additionalProperties": false
@@ -1835,6 +1856,10 @@
                           "description": "Image attachment, or built-in photo (`preset:<id>`), shown behind the project's board"
                         },
                         "isInbox": { "type": "boolean" },
+                        "defaultAssignee": {
+                          "anyOf": [{ "type": "string" }, { "type": "null" }],
+                          "description": "The member a task with no assignee gets when it is first scheduled, or null for a shared project"
+                        },
                         "createdBy": {
                           "anyOf": [{ "type": "string" }, { "type": "null" }],
                           "description": "ID of the user who created it; null when unknown"
@@ -1861,6 +1886,7 @@
                         "color",
                         "backgroundAttachmentId",
                         "isInbox",
+                        "defaultAssignee",
                         "createdBy",
                         "createdByAgent",
                         "parentId",
@@ -2367,6 +2393,10 @@
                           "description": "Image attachment, or built-in photo (`preset:<id>`), shown behind the project's board"
                         },
                         "isInbox": { "type": "boolean" },
+                        "defaultAssignee": {
+                          "anyOf": [{ "type": "string" }, { "type": "null" }],
+                          "description": "The member a task with no assignee gets when it is first scheduled, or null for a shared project"
+                        },
                         "createdBy": {
                           "anyOf": [{ "type": "string" }, { "type": "null" }],
                           "description": "ID of the user who created it; null when unknown"
@@ -2393,6 +2423,7 @@
                         "color",
                         "backgroundAttachmentId",
                         "isInbox",
+                        "defaultAssignee",
                         "createdBy",
                         "createdByAgent",
                         "parentId",
@@ -5279,6 +5310,10 @@
                           "coverAttachmentId": {
                             "anyOf": [{ "type": "string" }, { "type": "null" }],
                             "description": "Image attachment shown on the task card, or null for no cover"
+                          },
+                          "assignee": {
+                            "anyOf": [{ "type": "string" }, { "type": "null" }],
+                            "description": "The space member (user ID) expected to do it, or null when anyone can"
                           }
                         },
                         "required": [
@@ -5295,7 +5330,8 @@
                           "scheduledDate",
                           "scheduledTime",
                           "durationMinutes",
-                          "coverAttachmentId"
+                          "coverAttachmentId",
+                          "assignee"
                         ],
                         "additionalProperties": false
                       }
@@ -5598,6 +5634,10 @@
                           "coverAttachmentId": {
                             "anyOf": [{ "type": "string" }, { "type": "null" }],
                             "description": "Image attachment shown on the task card, or null for no cover"
+                          },
+                          "assignee": {
+                            "anyOf": [{ "type": "string" }, { "type": "null" }],
+                            "description": "The space member (user ID) expected to do it, or null when anyone can"
                           }
                         },
                         "required": [
@@ -5614,7 +5654,8 @@
                           "scheduledDate",
                           "scheduledTime",
                           "durationMinutes",
-                          "coverAttachmentId"
+                          "coverAttachmentId",
+                          "assignee"
                         ],
                         "additionalProperties": false
                       }
@@ -5900,6 +5941,13 @@
                                   { "type": "null" }
                                 ],
                                 "description": "Image attachment shown on the task card, or null for no cover"
+                              },
+                              "assignee": {
+                                "anyOf": [
+                                  { "type": "string" },
+                                  { "type": "null" }
+                                ],
+                                "description": "The space member (user ID) expected to do it, or null when anyone can"
                               }
                             },
                             "required": [
@@ -5916,7 +5964,8 @@
                               "scheduledDate",
                               "scheduledTime",
                               "durationMinutes",
-                              "coverAttachmentId"
+                              "coverAttachmentId",
+                              "assignee"
                             ],
                             "additionalProperties": false
                           },
@@ -5969,6 +6018,13 @@
                                   { "type": "null" }
                                 ]
                               },
+                              "assignee": {
+                                "anyOf": [
+                                  { "type": "string" },
+                                  { "type": "null" }
+                                ],
+                                "description": "The space member (user ID) expected to do it, or null when anyone can"
+                              },
                               "createdBy": {
                                 "anyOf": [
                                   { "type": "string" },
@@ -6004,6 +6060,7 @@
                               "repeatRuleDtStart",
                               "time",
                               "durationMinutes",
+                              "assignee",
                               "createdBy",
                               "createdByAgent",
                               "createdAt",
@@ -6382,6 +6439,10 @@
                         "coverAttachmentId": {
                           "anyOf": [{ "type": "string" }, { "type": "null" }],
                           "description": "Image attachment shown on the task card, or null for no cover"
+                        },
+                        "assignee": {
+                          "anyOf": [{ "type": "string" }, { "type": "null" }],
+                          "description": "The space member (user ID) expected to do it, or null when anyone can"
                         }
                       },
                       "required": [
@@ -6398,7 +6459,8 @@
                         "scheduledDate",
                         "scheduledTime",
                         "durationMinutes",
-                        "coverAttachmentId"
+                        "coverAttachmentId",
+                        "assignee"
                       ],
                       "additionalProperties": false
                     }
@@ -6680,6 +6742,10 @@
                         "coverAttachmentId": {
                           "anyOf": [{ "type": "string" }, { "type": "null" }],
                           "description": "Image attachment shown on the task card, or null for no cover"
+                        },
+                        "assignee": {
+                          "anyOf": [{ "type": "string" }, { "type": "null" }],
+                          "description": "The space member (user ID) expected to do it, or null when anyone can"
                         }
                       },
                       "required": [
@@ -6696,7 +6762,8 @@
                         "scheduledDate",
                         "scheduledTime",
                         "durationMinutes",
-                        "coverAttachmentId"
+                        "coverAttachmentId",
+                        "assignee"
                       ],
                       "additionalProperties": false
                     }
@@ -6891,6 +6958,12 @@
                   },
                   "coverAttachmentId": {
                     "anyOf": [{ "type": "string" }, { "type": "null" }]
+                  },
+                  "assignee": {
+                    "anyOf": [
+                      { "type": "string", "minLength": 1 },
+                      { "type": "null" }
+                    ]
                   }
                 },
                 "additionalProperties": false
@@ -6998,6 +7071,10 @@
                         "coverAttachmentId": {
                           "anyOf": [{ "type": "string" }, { "type": "null" }],
                           "description": "Image attachment shown on the task card, or null for no cover"
+                        },
+                        "assignee": {
+                          "anyOf": [{ "type": "string" }, { "type": "null" }],
+                          "description": "The space member (user ID) expected to do it, or null when anyone can"
                         }
                       },
                       "required": [
@@ -7014,7 +7091,8 @@
                         "scheduledDate",
                         "scheduledTime",
                         "durationMinutes",
-                        "coverAttachmentId"
+                        "coverAttachmentId",
+                        "assignee"
                       ],
                       "additionalProperties": false
                     }
@@ -7696,6 +7774,10 @@
                         "coverAttachmentId": {
                           "anyOf": [{ "type": "string" }, { "type": "null" }],
                           "description": "Image attachment shown on the task card, or null for no cover"
+                        },
+                        "assignee": {
+                          "anyOf": [{ "type": "string" }, { "type": "null" }],
+                          "description": "The space member (user ID) expected to do it, or null when anyone can"
                         }
                       },
                       "required": [
@@ -7712,7 +7794,8 @@
                         "scheduledDate",
                         "scheduledTime",
                         "durationMinutes",
-                        "coverAttachmentId"
+                        "coverAttachmentId",
+                        "assignee"
                       ],
                       "additionalProperties": false
                     },
@@ -8060,6 +8143,10 @@
                         "coverAttachmentId": {
                           "anyOf": [{ "type": "string" }, { "type": "null" }],
                           "description": "Image attachment shown on the task card, or null for no cover"
+                        },
+                        "assignee": {
+                          "anyOf": [{ "type": "string" }, { "type": "null" }],
+                          "description": "The space member (user ID) expected to do it, or null when anyone can"
                         }
                       },
                       "required": [
@@ -8076,7 +8163,8 @@
                         "scheduledDate",
                         "scheduledTime",
                         "durationMinutes",
-                        "coverAttachmentId"
+                        "coverAttachmentId",
+                        "assignee"
                       ],
                       "additionalProperties": false
                     }
@@ -8423,6 +8511,13 @@
                                     { "type": "null" }
                                   ],
                                   "description": "Image attachment shown on the task card, or null for no cover"
+                                },
+                                "assignee": {
+                                  "anyOf": [
+                                    { "type": "string" },
+                                    { "type": "null" }
+                                  ],
+                                  "description": "The space member (user ID) expected to do it, or null when anyone can"
                                 }
                               },
                               "required": [
@@ -8439,7 +8534,8 @@
                                 "scheduledDate",
                                 "scheduledTime",
                                 "durationMinutes",
-                                "coverAttachmentId"
+                                "coverAttachmentId",
+                                "assignee"
                               ],
                               "additionalProperties": false
                             }
@@ -8723,6 +8819,10 @@
                           "coverAttachmentId": {
                             "anyOf": [{ "type": "string" }, { "type": "null" }],
                             "description": "Image attachment shown on the task card, or null for no cover"
+                          },
+                          "assignee": {
+                            "anyOf": [{ "type": "string" }, { "type": "null" }],
+                            "description": "The space member (user ID) expected to do it, or null when anyone can"
                           }
                         },
                         "required": [
@@ -8739,7 +8839,8 @@
                           "scheduledDate",
                           "scheduledTime",
                           "durationMinutes",
-                          "coverAttachmentId"
+                          "coverAttachmentId",
+                          "assignee"
                         ],
                         "additionalProperties": false
                       }
@@ -9067,6 +9168,10 @@
                             { "type": "null" }
                           ]
                         },
+                        "assignee": {
+                          "anyOf": [{ "type": "string" }, { "type": "null" }],
+                          "description": "The space member (user ID) expected to do it, or null when anyone can"
+                        },
                         "createdBy": {
                           "anyOf": [{ "type": "string" }, { "type": "null" }],
                           "description": "ID of the user who created it; null when unknown"
@@ -9096,6 +9201,7 @@
                         "repeatRuleDtStart",
                         "time",
                         "durationMinutes",
+                        "assignee",
                         "createdBy",
                         "createdByAgent",
                         "createdAt",
@@ -9351,6 +9457,10 @@
                             { "type": "null" }
                           ]
                         },
+                        "assignee": {
+                          "anyOf": [{ "type": "string" }, { "type": "null" }],
+                          "description": "The space member (user ID) expected to do it, or null when anyone can"
+                        },
                         "createdBy": {
                           "anyOf": [{ "type": "string" }, { "type": "null" }],
                           "description": "ID of the user who created it; null when unknown"
@@ -9380,6 +9490,7 @@
                         "repeatRuleDtStart",
                         "time",
                         "durationMinutes",
+                        "assignee",
                         "createdBy",
                         "createdByAgent",
                         "createdAt",
@@ -9582,6 +9693,12 @@
                       },
                       { "type": "null" }
                     ]
+                  },
+                  "assignee": {
+                    "anyOf": [
+                      { "type": "string", "minLength": 1 },
+                      { "type": "null" }
+                    ]
                   }
                 },
                 "additionalProperties": false
@@ -9660,6 +9777,10 @@
                             { "type": "null" }
                           ]
                         },
+                        "assignee": {
+                          "anyOf": [{ "type": "string" }, { "type": "null" }],
+                          "description": "The space member (user ID) expected to do it, or null when anyone can"
+                        },
                         "createdBy": {
                           "anyOf": [{ "type": "string" }, { "type": "null" }],
                           "description": "ID of the user who created it; null when unknown"
@@ -9689,6 +9810,7 @@
                         "repeatRuleDtStart",
                         "time",
                         "durationMinutes",
+                        "assignee",
                         "createdBy",
                         "createdByAgent",
                         "createdAt",
@@ -10139,6 +10261,10 @@
                             { "type": "null" }
                           ]
                         },
+                        "assignee": {
+                          "anyOf": [{ "type": "string" }, { "type": "null" }],
+                          "description": "The space member (user ID) expected to do it, or null when anyone can"
+                        },
                         "createdBy": {
                           "anyOf": [{ "type": "string" }, { "type": "null" }],
                           "description": "ID of the user who created it; null when unknown"
@@ -10168,6 +10294,7 @@
                         "repeatRuleDtStart",
                         "time",
                         "durationMinutes",
+                        "assignee",
                         "createdBy",
                         "createdByAgent",
                         "createdAt",
@@ -10477,6 +10604,10 @@
                             { "type": "null" }
                           ]
                         },
+                        "assignee": {
+                          "anyOf": [{ "type": "string" }, { "type": "null" }],
+                          "description": "The space member (user ID) expected to do it, or null when anyone can"
+                        },
                         "createdBy": {
                           "anyOf": [{ "type": "string" }, { "type": "null" }],
                           "description": "ID of the user who created it; null when unknown"
@@ -10506,6 +10637,7 @@
                         "repeatRuleDtStart",
                         "time",
                         "durationMinutes",
+                        "assignee",
                         "createdBy",
                         "createdByAgent",
                         "createdAt",
@@ -10763,6 +10895,10 @@
                         "coverAttachmentId": {
                           "anyOf": [{ "type": "string" }, { "type": "null" }],
                           "description": "Image attachment shown on the task card, or null for no cover"
+                        },
+                        "assignee": {
+                          "anyOf": [{ "type": "string" }, { "type": "null" }],
+                          "description": "The space member (user ID) expected to do it, or null when anyone can"
                         }
                       },
                       "required": [
@@ -10779,7 +10915,8 @@
                         "scheduledDate",
                         "scheduledTime",
                         "durationMinutes",
-                        "coverAttachmentId"
+                        "coverAttachmentId",
+                        "assignee"
                       ],
                       "additionalProperties": false
                     }
@@ -12152,6 +12289,10 @@
                         "coverAttachmentId": {
                           "anyOf": [{ "type": "string" }, { "type": "null" }],
                           "description": "Image attachment shown on the task card, or null for no cover"
+                        },
+                        "assignee": {
+                          "anyOf": [{ "type": "string" }, { "type": "null" }],
+                          "description": "The space member (user ID) expected to do it, or null when anyone can"
                         }
                       },
                       "required": [
@@ -12168,7 +12309,8 @@
                         "scheduledDate",
                         "scheduledTime",
                         "durationMinutes",
-                        "coverAttachmentId"
+                        "coverAttachmentId",
+                        "assignee"
                       ],
                       "additionalProperties": false
                     }
@@ -15412,6 +15554,10 @@
                           "coverAttachmentId": {
                             "anyOf": [{ "type": "string" }, { "type": "null" }],
                             "description": "Image attachment shown on the task card, or null for no cover"
+                          },
+                          "assignee": {
+                            "anyOf": [{ "type": "string" }, { "type": "null" }],
+                            "description": "The space member (user ID) expected to do it, or null when anyone can"
                           }
                         },
                         "required": [
@@ -15428,7 +15574,8 @@
                           "scheduledDate",
                           "scheduledTime",
                           "durationMinutes",
-                          "coverAttachmentId"
+                          "coverAttachmentId",
+                          "assignee"
                         ],
                         "additionalProperties": false
                       }
@@ -15749,6 +15896,10 @@
                         "coverAttachmentId": {
                           "anyOf": [{ "type": "string" }, { "type": "null" }],
                           "description": "Image attachment shown on the task card, or null for no cover"
+                        },
+                        "assignee": {
+                          "anyOf": [{ "type": "string" }, { "type": "null" }],
+                          "description": "The space member (user ID) expected to do it, or null when anyone can"
                         }
                       },
                       "required": [
@@ -15765,7 +15916,8 @@
                         "scheduledDate",
                         "scheduledTime",
                         "durationMinutes",
-                        "coverAttachmentId"
+                        "coverAttachmentId",
+                        "assignee"
                       ],
                       "additionalProperties": false
                     }
@@ -16108,6 +16260,10 @@
                         "coverAttachmentId": {
                           "anyOf": [{ "type": "string" }, { "type": "null" }],
                           "description": "Image attachment shown on the task card, or null for no cover"
+                        },
+                        "assignee": {
+                          "anyOf": [{ "type": "string" }, { "type": "null" }],
+                          "description": "The space member (user ID) expected to do it, or null when anyone can"
                         }
                       },
                       "required": [
@@ -16124,7 +16280,8 @@
                         "scheduledDate",
                         "scheduledTime",
                         "durationMinutes",
-                        "coverAttachmentId"
+                        "coverAttachmentId",
+                        "assignee"
                       ],
                       "additionalProperties": false
                     }
@@ -19159,6 +19316,13 @@
                                   { "type": "null" }
                                 ],
                                 "description": "Image attachment shown on the task card, or null for no cover"
+                              },
+                              "assignee": {
+                                "anyOf": [
+                                  { "type": "string" },
+                                  { "type": "null" }
+                                ],
+                                "description": "The space member (user ID) expected to do it, or null when anyone can"
                               }
                             },
                             "required": [
@@ -19175,7 +19339,8 @@
                               "scheduledDate",
                               "scheduledTime",
                               "durationMinutes",
-                              "coverAttachmentId"
+                              "coverAttachmentId",
+                              "assignee"
                             ],
                             "additionalProperties": false
                           },

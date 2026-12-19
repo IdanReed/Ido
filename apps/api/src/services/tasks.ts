@@ -52,6 +52,7 @@ export interface PublicTask {
   scheduledTime: string | null;
   durationMinutes: number | null;
   coverAttachmentId: string | null;
+  assignee: string | null;
 }
 
 export interface TaskSchedule {
@@ -155,6 +156,7 @@ export function toPublicTask(
     scheduledTime: schedule?.time ?? null,
     durationMinutes: task.durationMinutes ?? null,
     coverAttachmentId: task.coverAttachmentId ?? null,
+    assignee: task.assignee ?? null,
   };
 }
 
@@ -238,6 +240,7 @@ export async function updateTask({
     scheduledTime?: string | null;
     durationMinutes?: number | null;
     coverAttachmentId?: string | null;
+    assignee?: string | null;
   };
 }): Promise<PublicTask> {
   const db = await getSpaceDatabase(spaceId, userId);
@@ -267,6 +270,7 @@ export async function updateTask({
     ...(updates.coverAttachmentId === undefined
       ? {}
       : { coverAttachmentId: updates.coverAttachmentId }),
+    ...(updates.assignee === undefined ? {} : { assignee: updates.assignee }),
     ...(updates.state !== undefined && updates.state !== current.state
       ? { lastToggledAt: Date.now() }
       : {}),

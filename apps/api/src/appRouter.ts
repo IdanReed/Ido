@@ -31,6 +31,8 @@ import {
   ensureDatabaseAccessOrCreate,
 } from "./services/databaseAccess";
 import { assertSupportedSyncVersion } from "./syncVersion";
+import { updateProfile } from "./services/profile";
+import { defaultMemberName, projectColors } from "@will-be-done/slices/space";
 import { noopBackendAnalytics, type BackendAnalytics } from "./analytics";
 
 import {
@@ -143,8 +145,18 @@ export function createAppRouter({
         emailVerifiedAt: user.emailVerifiedAt ?? null,
         hasPassword: Boolean(user.password),
         googleEmail: user.googleEmail ?? null,
+        name: user.displayName ?? defaultMemberName(user.email),
+        color: user.color ?? null,
       };
     }),
+    updateProfile: protectedProcedure
+      .input(
+        z.object({
+          name: z.string().trim().min(1).max(32),
+          color: z.enum(projectColors).nullable(),
+        }),
+      )
+      .mutation(({ ctx, input }) => updateProfile(mainDB, ctx.user.id, input)),
     requestEmailVerification: protectedProcedure
       .use(enforceRateLimit("accountEmailSend"))
       .mutation(({ ctx }) =>

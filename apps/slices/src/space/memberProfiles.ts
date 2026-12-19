@@ -9,6 +9,13 @@ import {
   type MemberProfile,
 } from "./tables";
 
+// A member's chip name until they pick one: the email's local part.
+export const defaultMemberName = (email: string) =>
+  email.split("@")[0] || email;
+
+export const memberName = (profile: Pick<MemberProfile, "email" | "name">) =>
+  profile.name ?? defaultMemberName(profile.email);
+
 // One row per user who has used the space, so a small collection.
 export const memberProfiles = selector({
   name: "memberProfiles",
@@ -31,12 +38,28 @@ export const memberProfileById = selector({
 // Unchanged rows are skipped: this runs on every sync session.
 export const recordMemberProfile = action({
   name: "recordMemberProfile",
-  args: { userId: v.string(), email: v.string() },
-  handler: function* ({ userId, email }) {
+  args: {
+    userId: v.string(),
+    email: v.string(),
+    name: v.string(),
+    color: v.optional(v.string()),
+  },
+  handler: function* ({ userId, email, name, color }) {
     const current = yield* memberProfileById({ userId });
-    if (current?.email === email) return;
+    if (
+      current?.email === email &&
+      current.name === name &&
+      current.color === color
+    )
+      return;
     yield* upsert(memberProfilesTable, [
-      { type: memberProfileType, id: userId, email },
+      {
+        type: memberProfileType,
+        id: userId,
+        email,
+        name,
+        ...(color === undefined ? {} : { color }),
+      },
     ]);
   },
 });

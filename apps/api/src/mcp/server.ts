@@ -285,7 +285,7 @@ export function createMcpServer(caller: McpCaller) {
     {
       title: "Update tasks",
       description:
-        "Change up to 100 tasks in one call: title, description, done/todo, nature, duration. null clears a field.",
+        "Change up to 100 tasks in one call: title, description, done/todo, nature, duration, assignee (a space member's email). null clears a field; a null assignee means anyone.",
       inputSchema: {
         ...spaceIdField,
         updates: z
@@ -297,6 +297,7 @@ export function createMcpServer(caller: McpCaller) {
               state: z.enum(["todo", "done"]).optional(),
               nature: NatureSchema.nullable().optional(),
               durationMinutes: DurationMinutesSchema.nullable().optional(),
+              assignee: z.email().nullable().optional(),
             }),
           )
           .min(1)

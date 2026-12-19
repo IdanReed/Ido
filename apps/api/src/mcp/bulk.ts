@@ -17,6 +17,7 @@ import {
   deleteComments as deleteCommentRows,
   EmptyCommentError,
   inboxProjectSectionId,
+  memberProfiles,
   moveProjectTreeNode,
   noteType,
   notesTable,
@@ -85,6 +86,8 @@ export interface TaskUpdate {
   state?: "todo" | "done";
   nature?: Nature | null;
   durationMinutes?: number | null;
+  // A member's email, or null for anyone.
+  assignee?: string | null;
 }
 
 export interface ScheduleChange {
@@ -198,8 +201,21 @@ export const updateTasks = action({
   name: "mcpUpdateTasks",
   args: { updates: v.array(v.pass<TaskUpdate>()) },
   handler: function* ({ updates }): ActionGenerator<void> {
+    const members = updates.some((update) => update.assignee)
+      ? yield* memberProfiles({})
+      : [];
     for (const [index, update] of updates.entries()) {
       const current = yield* requireTask(index, update.id);
+      let assignee: string | null | undefined = update.assignee;
+      if (assignee) {
+        const email = assignee.toLowerCase();
+        const member = members.find(
+          (profile) => profile.email.toLowerCase() === email,
+        );
+        if (!member)
+          throw new BatchEntryError(index, `no member has email ${assignee}`);
+        assignee = member.id;
+      }
       const proposed: Task = {
         ...current,
         ...(update.title === undefined ? {} : { title: update.title }),
@@ -210,6 +226,7 @@ export const updateTasks = action({
         ...(update.durationMinutes === undefined
           ? {}
           : { durationMinutes: update.durationMinutes }),
+        ...(assignee === undefined ? {} : { assignee }),
         ...(update.state === undefined || update.state === current.state
           ? {}
           : { state: update.state, lastToggledAt: Date.now() }),

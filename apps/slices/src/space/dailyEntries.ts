@@ -35,6 +35,8 @@ import {
   dailyEntriesTable,
   dailyListsTable,
   type DailyList,
+  projectSectionsTable,
+  projectsTable,
   tasksTable,
   Task,
   isTask,
@@ -504,6 +506,25 @@ export const deleteDailyEntriesByTaskIds = action({
   },
 });
 
+// A task first scheduled with no assignee gets its project's default owner.
+// The value comes from the project row, never the current user, so devices
+// generating the same recurring task stamp the same member.
+function* assignProjectDefaultOwner(taskId: string) {
+  const task = yield* taskById({ id: taskId });
+  if (!task || task.assignee !== undefined) return;
+  const [section] = yield* selectFrom(projectSectionsTable, "byId")
+    .where((q) => q.eq("id", task.projectSectionId))
+    .limit(1);
+  if (!section) return;
+  const [project] = yield* selectFrom(projectsTable, "byId")
+    .where((q) => q.eq("id", section.projectId))
+    .limit(1);
+  if (project?.defaultAssignee)
+    yield* upsertRows(tasksTable, [
+      { ...task, assignee: project.defaultAssignee },
+    ]);
+}
+
 export const createDailyEntry = action({
   name: "createDailyEntry",
   args: {
@@ -526,6 +547,7 @@ export const createDailyEntry = action({
     };
 
     yield* insert(dailyEntriesTable, [newEntry]);
+    yield* assignProjectDefaultOwner(entry.taskId);
     return newEntry;
   },
 });

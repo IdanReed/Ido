@@ -38,6 +38,7 @@ export interface PublicProject {
   color: ProjectColor | null;
   backgroundAttachmentId: string | null;
   isInbox: boolean;
+  defaultAssignee: string | null;
   createdBy: string | null;
   createdByAgent: string | null;
   parentId: string | null;
@@ -140,6 +141,7 @@ async function toPublicProjects(
       icon,
       color,
       isInbox,
+      defaultAssignee,
       createdBy,
       createdByAgent,
       createdAt,
@@ -150,6 +152,7 @@ async function toPublicProjects(
       color: isProjectColor(color) ? color : null,
       backgroundAttachmentId: backgroundOf(id),
       isInbox,
+      defaultAssignee: defaultAssignee ?? null,
       parentId: parentOf.get(id) ?? null,
       createdBy: createdBy ?? null,
       createdByAgent: createdByAgent ?? null,
@@ -298,6 +301,7 @@ export async function updateSpaceProject({
     color?: ProjectColor | null;
     backgroundAttachmentId?: string | null;
     parentId?: string | null;
+    defaultAssignee?: string | null;
   };
 }): Promise<PublicProject> {
   const db = await getSpaceDatabase(spaceId, userId);
@@ -322,6 +326,9 @@ export async function updateSpaceProject({
           ...(updates.title === undefined ? {} : { title: updates.title }),
           ...(updates.icon === undefined ? {} : { icon: updates.icon }),
           ...(updates.color === undefined ? {} : { color: updates.color }),
+          ...(updates.defaultAssignee === undefined
+            ? {}
+            : { defaultAssignee: updates.defaultAssignee }),
         },
         backgroundAttachmentId: updates.backgroundAttachmentId,
         placement: moves

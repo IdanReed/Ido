@@ -40,6 +40,9 @@ export const tasksTable = defineTable("tasks", {
   coverAttachmentId: v
     .optional(v.union(v.string(), v.null()))
     .with(undoIgnore()),
+  // The member expected to do it. Absent: never set, so the project's default
+  // owner applies when it is first scheduled. null: explicitly anyone.
+  assignee: v.optional(v.union(v.string(), v.null())),
   createdBy: v.optional(v.string()),
   createdByAgent: v.optional(v.string()),
 })
@@ -86,6 +89,8 @@ export const taskTemplatesTable = defineTable("task_templates", {
   coverAttachmentId: v
     .optional(v.union(v.string(), v.null()))
     .with(undoIgnore()),
+  // Copied to each generated task (see the task's field).
+  assignee: v.optional(v.union(v.string(), v.null())),
   createdBy: v.optional(v.string()),
   createdByAgent: v.optional(v.string()),
 })
@@ -134,6 +139,9 @@ export const projectsTable = defineTable("projects", {
   // The parent folder or project in the sidebar tree; null or absent at the
   // root. Optional because rows written before nesting lack it.
   parentId: v.optional(v.union(v.string(), v.null())),
+  // The member its tasks are assigned to when first scheduled; null or absent
+  // for a shared project.
+  defaultAssignee: v.optional(v.union(v.string(), v.null())),
   orderToken: v.string(),
   createdAt: v.number(),
   createdBy: v.optional(v.string()),
@@ -609,15 +617,19 @@ registerSpaceSyncableTable(externalEventsTable, externalEventType, {
 });
 export type ExternalEvent = ExtractSchema<typeof externalEventsTable>;
 
-// The email of each user who has synced or used the API in the space, so
-// clients can name creators offline. The server writes a row from its account
-// table; members never write it.
+// The email, name and color of each user who has synced or used the API in
+// the space, so clients can name creators and assignees offline. The server
+// writes a row from its account table; members never write it.
 export const memberProfileType = "memberProfile";
 export const memberProfilesTable = defineTable("member_profiles", {
   type: v.literal(memberProfileType),
   // The user's ID.
   id: v.string(),
   email: v.string(),
+  // Absent on rows written before names; clients fall back to the email.
+  name: v.optional(v.string()),
+  // A projectColors key; absent for none.
+  color: v.optional(v.string()),
 }).index("byIds", ["id"]);
 registerSpaceSyncableTable(memberProfilesTable, memberProfileType, {
   serverOwned: true,

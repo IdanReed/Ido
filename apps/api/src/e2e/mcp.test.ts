@@ -16,6 +16,7 @@ import {
   listStashTasks,
 } from "../generated/v1-client";
 import { deleteAgent } from "../slices/agentsSlice";
+import { getUserById } from "../slices/authSlice";
 import {
   createAgentAuthorization,
   createAuthorization,
@@ -340,6 +341,56 @@ test("viewers read but can't write, and see who made what", async () => {
   });
   await owner.client.close();
   await viewer.client.close();
+});
+
+test("assigns tasks to members by email and names the assignee", async () => {
+  const ownerAuthorization = await createAuthorization();
+  const { space, projectSection } =
+    await createSectionFixture(ownerAuthorization);
+  const owner = await connectAgent(ownerAuthorization);
+  const made = await call(owner.client, "create_tasks", {
+    tasks: [{ title: "Water plants", sectionId: projectSection.id }],
+  });
+  const taskId = idOf(made.text, "Water plants");
+
+  const editorAuthorization = await joinAs(
+    space.id,
+    await userIdOf(ownerAuthorization),
+    "editor",
+  );
+  const editor = await connectAgent(editorAuthorization);
+  // The editor's first MCP call records their member profile.
+  await call(editor.client, "search", { query: "plants" });
+  const editorEmail = (await selectAsync(await getMainHyperDB(), {
+    selector: getUserById,
+    args: { id: await userIdOf(editorAuthorization) },
+  }))!.email;
+
+  const assigned = await call(owner.client, "update_tasks", {
+    updates: [{ id: taskId, assignee: editorEmail.toUpperCase() }],
+  });
+  expect(assigned.isError).toBe(false);
+  expect(assigned.text).toContain(
+    `Water plants (${taskId}) · for ${editorEmail}`,
+  );
+  expect(
+    (await call(editor.client, "search", { query: "plants" })).text,
+  ).toContain(`Water plants (${taskId}) · for you`);
+
+  expect(
+    await call(owner.client, "update_tasks", {
+      updates: [{ id: taskId, assignee: "nobody@example.com" }],
+    }),
+  ).toEqual({
+    isError: true,
+    text: "Nothing was applied. Entry #1: no member has email nobody@example.com",
+  });
+  const cleared = await call(owner.client, "update_tasks", {
+    updates: [{ id: taskId, assignee: null }],
+  });
+  expect(cleared.text).not.toContain(" · for ");
+  await owner.client.close();
+  await editor.client.close();
 });
 
 test("organizes projects into folders and deletes into the trash", async () => {

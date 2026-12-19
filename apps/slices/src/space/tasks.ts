@@ -538,6 +538,9 @@ export const createTaskFromTemplate = action({
       ...(taskTemplate.coverAttachmentId === undefined
         ? {}
         : { coverAttachmentId: taskTemplate.coverAttachmentId }),
+      ...(taskTemplate.assignee === undefined
+        ? {}
+        : { assignee: taskTemplate.assignee }),
     };
     yield* insert(tasksTable, [newTask]);
 

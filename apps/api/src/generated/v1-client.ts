@@ -601,6 +601,8 @@ export type ListProjects200ProjectsItem = {
   /** Image attachment, or built-in photo (`preset:<id>`), shown behind the project's board */
   backgroundAttachmentId: string | null;
   isInbox: boolean;
+  /** The member a task with no assignee gets when it is first scheduled, or null for a shared project */
+  defaultAssignee: string | null;
   /** ID of the user who created it; null when unknown */
   createdBy: string | null;
   /** ID of the AI assistant that created it for that user; null when a person did */
@@ -791,6 +793,8 @@ export type CreateProject201Project = {
   /** Image attachment, or built-in photo (`preset:<id>`), shown behind the project's board */
   backgroundAttachmentId: string | null;
   isInbox: boolean;
+  /** The member a task with no assignee gets when it is first scheduled, or null for a shared project */
+  defaultAssignee: string | null;
   /** ID of the user who created it; null when unknown */
   createdBy: string | null;
   /** ID of the AI assistant that created it for that user; null when a person did */
@@ -931,6 +935,8 @@ export type GetProject200Project = {
   /** Image attachment, or built-in photo (`preset:<id>`), shown behind the project's board */
   backgroundAttachmentId: string | null;
   isInbox: boolean;
+  /** The member a task with no assignee gets when it is first scheduled, or null for a shared project */
+  defaultAssignee: string | null;
   /** ID of the user who created it; null when unknown */
   createdBy: string | null;
   /** ID of the AI assistant that created it for that user; null when a person did */
@@ -1071,6 +1077,7 @@ export type UpdateProjectBody = {
   backgroundAttachmentId?: string | null;
   /** A folder or project (not the inbox) to move under as its last child, or null for the top level */
   parentId?: string | null;
+  defaultAssignee?: string | null;
 };
 
 export type UpdateProject200Project = {
@@ -1092,6 +1099,8 @@ export type UpdateProject200Project = {
   /** Image attachment, or built-in photo (`preset:<id>`), shown behind the project's board */
   backgroundAttachmentId: string | null;
   isInbox: boolean;
+  /** The member a task with no assignee gets when it is first scheduled, or null for a shared project */
+  defaultAssignee: string | null;
   /** ID of the user who created it; null when unknown */
   createdBy: string | null;
   /** ID of the AI assistant that created it for that user; null when a person did */
@@ -1406,6 +1415,8 @@ export type MoveProject200Project = {
   /** Image attachment, or built-in photo (`preset:<id>`), shown behind the project's board */
   backgroundAttachmentId: string | null;
   isInbox: boolean;
+  /** The member a task with no assignee gets when it is first scheduled, or null for a shared project */
+  defaultAssignee: string | null;
   /** ID of the user who created it; null when unknown */
   createdBy: string | null;
   /** ID of the AI assistant that created it for that user; null when a person did */
@@ -3189,6 +3200,8 @@ export type ListTasks200TasksItem = {
   durationMinutes: number | null;
   /** Image attachment shown on the task card, or null for no cover */
   coverAttachmentId: string | null;
+  /** The space member (user ID) expected to do it, or null when anyone can */
+  assignee: string | null;
 };
 
 /**
@@ -3387,6 +3400,8 @@ export type ListScheduledTasks200TasksItem = {
   durationMinutes: number | null;
   /** Image attachment shown on the task card, or null for no cover */
   coverAttachmentId: string | null;
+  /** The space member (user ID) expected to do it, or null when anyone can */
+  assignee: string | null;
 };
 
 /**
@@ -3543,6 +3558,8 @@ export type ListSectionItems200ItemsItem =
       durationMinutes: number | null;
       /** Image attachment shown on the task card, or null for no cover */
       coverAttachmentId: string | null;
+      /** The space member (user ID) expected to do it, or null when anyone can */
+      assignee: string | null;
     }
   | {
       type: "template";
@@ -3562,6 +3579,8 @@ export type ListSectionItems200ItemsItem =
       /** Time given to generated tasks for daily or coarser rules */
       time: string | null;
       durationMinutes: number | null;
+      /** The space member (user ID) expected to do it, or null when anyone can */
+      assignee: string | null;
       /** ID of the user who created it; null when unknown */
       createdBy: string | null;
       /** ID of the AI assistant that created it for that user; null when a person did */
@@ -3808,6 +3827,8 @@ export type CreateSectionTask201Task = {
   durationMinutes: number | null;
   /** Image attachment shown on the task card, or null for no cover */
   coverAttachmentId: string | null;
+  /** The space member (user ID) expected to do it, or null when anyone can */
+  assignee: string | null;
 };
 
 /**
@@ -3994,6 +4015,8 @@ export type GetTask200Task = {
   durationMinutes: number | null;
   /** Image attachment shown on the task card, or null for no cover */
   coverAttachmentId: string | null;
+  /** The space member (user ID) expected to do it, or null when anyone can */
+  assignee: string | null;
 };
 
 /**
@@ -4131,6 +4154,7 @@ export type UpdateTaskBody = {
   scheduledTime?: string | null;
   durationMinutes?: number | null;
   coverAttachmentId?: string | null;
+  assignee?: string | null;
 };
 
 export type UpdateTask200TaskType =
@@ -4190,6 +4214,8 @@ export type UpdateTask200Task = {
   durationMinutes: number | null;
   /** Image attachment shown on the task card, or null for no cover */
   coverAttachmentId: string | null;
+  /** The space member (user ID) expected to do it, or null when anyone can */
+  assignee: string | null;
 };
 
 /**
@@ -4615,6 +4641,8 @@ export type ScheduleTask200Task = {
   durationMinutes: number | null;
   /** Image attachment shown on the task card, or null for no cover */
   coverAttachmentId: string | null;
+  /** The space member (user ID) expected to do it, or null when anyone can */
+  assignee: string | null;
 };
 
 export type ScheduleTask200 = {
@@ -4834,6 +4862,8 @@ export type MoveTask200Task = {
   durationMinutes: number | null;
   /** Image attachment shown on the task card, or null for no cover */
   coverAttachmentId: string | null;
+  /** The space member (user ID) expected to do it, or null when anyone can */
+  assignee: string | null;
 };
 
 /**
@@ -5049,6 +5079,8 @@ export type ListDailyLists200DailyListsItemItemsItem = {
   durationMinutes: number | null;
   /** Image attachment shown on the task card, or null for no cover */
   coverAttachmentId: string | null;
+  /** The space member (user ID) expected to do it, or null when anyone can */
+  assignee: string | null;
 };
 
 export type ListDailyLists200DailyListsItem = {
@@ -5234,6 +5266,8 @@ export type ListDailyListItems200ItemsItem = {
   durationMinutes: number | null;
   /** Image attachment shown on the task card, or null for no cover */
   coverAttachmentId: string | null;
+  /** The space member (user ID) expected to do it, or null when anyone can */
+  assignee: string | null;
 };
 
 export type ListDailyListItems200 = {
@@ -5432,6 +5466,8 @@ export type CreateTaskTemplate201Template = {
   /** Time given to generated tasks for daily or coarser rules */
   time: string | null;
   durationMinutes: number | null;
+  /** The space member (user ID) expected to do it, or null when anyone can */
+  assignee: string | null;
   /** ID of the user who created it; null when unknown */
   createdBy: string | null;
   /** ID of the AI assistant that created it for that user; null when a person did */
@@ -5606,6 +5642,8 @@ export type GetTaskTemplate200Template = {
   /** Time given to generated tasks for daily or coarser rules */
   time: string | null;
   durationMinutes: number | null;
+  /** The space member (user ID) expected to do it, or null when anyone can */
+  assignee: string | null;
   /** ID of the user who created it; null when unknown */
   createdBy: string | null;
   /** ID of the AI assistant that created it for that user; null when a person did */
@@ -5753,6 +5791,7 @@ export type UpdateTaskTemplateBody = {
   repeatRuleDtStart?: number;
   time?: string | null;
   durationMinutes?: number | null;
+  assignee?: string | null;
 };
 
 export type UpdateTaskTemplate200TemplateType =
@@ -5789,6 +5828,8 @@ export type UpdateTaskTemplate200Template = {
   /** Time given to generated tasks for daily or coarser rules */
   time: string | null;
   durationMinutes: number | null;
+  /** The space member (user ID) expected to do it, or null when anyone can */
+  assignee: string | null;
   /** ID of the user who created it; null when unknown */
   createdBy: string | null;
   /** ID of the AI assistant that created it for that user; null when a person did */
@@ -6077,6 +6118,8 @@ export type MoveTaskTemplate200Template = {
   /** Time given to generated tasks for daily or coarser rules */
   time: string | null;
   durationMinutes: number | null;
+  /** The space member (user ID) expected to do it, or null when anyone can */
+  assignee: string | null;
   /** ID of the user who created it; null when unknown */
   createdBy: string | null;
   /** ID of the AI assistant that created it for that user; null when a person did */
@@ -6280,6 +6323,8 @@ export type ConvertTaskToTemplate200Template = {
   /** Time given to generated tasks for daily or coarser rules */
   time: string | null;
   durationMinutes: number | null;
+  /** The space member (user ID) expected to do it, or null when anyone can */
+  assignee: string | null;
   /** ID of the user who created it; null when unknown */
   createdBy: string | null;
   /** ID of the AI assistant that created it for that user; null when a person did */
@@ -6457,6 +6502,8 @@ export type ConvertTaskTemplateToTask200Task = {
   durationMinutes: number | null;
   /** Image attachment shown on the task card, or null for no cover */
   coverAttachmentId: string | null;
+  /** The space member (user ID) expected to do it, or null when anyone can */
+  assignee: string | null;
 };
 
 /**
@@ -7303,6 +7350,8 @@ export type ConvertNoteToTask200Task = {
   durationMinutes: number | null;
   /** Image attachment shown on the task card, or null for no cover */
   coverAttachmentId: string | null;
+  /** The space member (user ID) expected to do it, or null when anyone can */
+  assignee: string | null;
 };
 
 /**
@@ -9399,6 +9448,8 @@ export type ListStashTasks200TasksItem = {
   durationMinutes: number | null;
   /** Image attachment shown on the task card, or null for no cover */
   coverAttachmentId: string | null;
+  /** The space member (user ID) expected to do it, or null when anyone can */
+  assignee: string | null;
 };
 
 /**
@@ -9616,6 +9667,8 @@ export type CreateStashTask201Task = {
   durationMinutes: number | null;
   /** Image attachment shown on the task card, or null for no cover */
   coverAttachmentId: string | null;
+  /** The space member (user ID) expected to do it, or null when anyone can */
+  assignee: string | null;
 };
 
 /**
@@ -9834,6 +9887,8 @@ export type PutTaskInStash200Task = {
   durationMinutes: number | null;
   /** Image attachment shown on the task card, or null for no cover */
   coverAttachmentId: string | null;
+  /** The space member (user ID) expected to do it, or null when anyone can */
+  assignee: string | null;
 };
 
 /**
@@ -11784,6 +11839,8 @@ export type SearchSpace200ResultsItem =
       durationMinutes: number | null;
       /** Image attachment shown on the task card, or null for no cover */
       coverAttachmentId: string | null;
+      /** The space member (user ID) expected to do it, or null when anyone can */
+      assignee: string | null;
     }
   | {
       type: "note";

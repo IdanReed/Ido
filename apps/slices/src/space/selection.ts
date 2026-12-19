@@ -157,6 +157,31 @@ export const setListItemsNature = action({
   },
 });
 
+export const setListItemsAssignee = action({
+  name: "setListItemsAssignee",
+  args: {
+    listItems: listItemRefs,
+    assignee: v.union(v.string(), v.null()),
+  },
+  handler: function* setListItemsAssignee({ listItems, assignee }) {
+    const items = yield* itemsOfListItems({ listItems });
+    const tasks = items.filter(isTask);
+    const templates = items.filter(isTaskTemplate);
+    if (tasks.length > 0) {
+      yield* upsert(
+        tasksTable,
+        tasks.map((task) => ({ ...task, assignee })),
+      );
+    }
+    if (templates.length > 0) {
+      yield* upsert(
+        taskTemplatesTable,
+        templates.map((template) => ({ ...template, assignee })),
+      );
+    }
+  },
+});
+
 export const deleteListItems = action({
   name: "deleteListItems",
   args: { listItems: listItemRefs },

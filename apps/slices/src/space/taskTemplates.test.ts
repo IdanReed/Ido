@@ -37,6 +37,8 @@ import {
   attachmentsTable,
   itemAttachmentsTable,
   commentsTable,
+  projectSectionsTable,
+  projectsTable,
 } from "./tables";
 
 const action = createAction();
@@ -77,6 +79,8 @@ function createDB(timezoneOffsetMinutes: number) {
       attachmentsTable,
       itemAttachmentsTable,
       commentsTable,
+      projectSectionsTable,
+      projectsTable,
     ]),
   );
   return db;
