@@ -59,57 +59,76 @@ export function createOidcProvider(
   const redirectUri = (flow: GoogleFlow) =>
     `${resolveGoogleAppUrl(config, flow.appUrl)}/api/auth/google/callback`;
 
+  // The flow shows users one generic error; this is where operators see why.
+  const logged = async <T>(step: string, run: () => Promise<T>) => {
+    try {
+      return await run();
+    } catch (error) {
+      console.warn(
+        `[OIDC] ${step} failed:`,
+        error instanceof z.ZodError
+          ? z.prettifyError(error)
+          : error instanceof Error
+            ? error.message
+            : error,
+      );
+      throw error;
+    }
+  };
+
   return {
-    async authorizationUrl(flow) {
-      const url = new URL((await discover()).authorization_endpoint);
-      url.search = new URLSearchParams({
-        response_type: "code",
-        client_id: config.clientId,
-        redirect_uri: redirectUri(flow),
-        scope: "openid email",
-        state: flow.id,
-        nonce: z.string().parse(flow.nonce),
-        code_challenge: createHash("sha256")
-          .update(z.string().parse(flow.pkceVerifier))
-          .digest("base64url"),
-        code_challenge_method: "S256",
-      }).toString();
-      return url.href;
-    },
-    async verify(code, flow) {
-      const { token_endpoint, keys } = await discover();
-      const basic = `${encodeURIComponent(config.clientId)}:${encodeURIComponent(config.clientSecret)}`;
-      const response = await fetcher(token_endpoint, {
-        method: "POST",
-        headers: {
-          accept: "application/json",
-          authorization: `Basic ${Buffer.from(basic).toString("base64")}`,
-          "content-type": "application/x-www-form-urlencoded",
-        },
-        body: new URLSearchParams({
-          grant_type: "authorization_code",
-          code,
+    authorizationUrl: (flow) =>
+      logged("Authorization", async () => {
+        const url = new URL((await discover()).authorization_endpoint);
+        url.search = new URLSearchParams({
+          response_type: "code",
+          client_id: config.clientId,
           redirect_uri: redirectUri(flow),
-          code_verifier: z.string().parse(flow.pkceVerifier),
-        }),
-        signal: timeout(),
-      });
-      if (!response.ok)
-        throw new Error(`OIDC token exchange failed with ${response.status}`);
-      const { id_token } = tokenSchema.parse(await response.json());
-      const { payload } = await jwtVerify(id_token, keys, {
-        issuer,
-        audience: config.clientId,
-      });
-      if (!flow.nonce || payload.nonce !== flow.nonce)
-        throw new Error("Invalid OIDC nonce");
-      const claims = claimsSchema.parse(payload);
-      // The operator trusts this provider's verified email.
-      return {
-        subject: claims.sub,
-        email: claims.email,
-        emailAuthoritative: true,
-      };
-    },
+          scope: "openid email",
+          state: flow.id,
+          nonce: z.string().parse(flow.nonce),
+          code_challenge: createHash("sha256")
+            .update(z.string().parse(flow.pkceVerifier))
+            .digest("base64url"),
+          code_challenge_method: "S256",
+        }).toString();
+        return url.href;
+      }),
+    verify: (code, flow) =>
+      logged("Sign-in verification", async () => {
+        const { token_endpoint, keys } = await discover();
+        const basic = `${encodeURIComponent(config.clientId)}:${encodeURIComponent(config.clientSecret)}`;
+        const response = await fetcher(token_endpoint, {
+          method: "POST",
+          headers: {
+            accept: "application/json",
+            authorization: `Basic ${Buffer.from(basic).toString("base64")}`,
+            "content-type": "application/x-www-form-urlencoded",
+          },
+          body: new URLSearchParams({
+            grant_type: "authorization_code",
+            code,
+            redirect_uri: redirectUri(flow),
+            code_verifier: z.string().parse(flow.pkceVerifier),
+          }),
+          signal: timeout(),
+        });
+        if (!response.ok)
+          throw new Error(`OIDC token exchange failed with ${response.status}`);
+        const { id_token } = tokenSchema.parse(await response.json());
+        const { payload } = await jwtVerify(id_token, keys, {
+          issuer,
+          audience: config.clientId,
+        });
+        if (!flow.nonce || payload.nonce !== flow.nonce)
+          throw new Error("Invalid OIDC nonce");
+        const claims = claimsSchema.parse(payload);
+        // The operator trusts this provider's verified email.
+        return {
+          subject: claims.sub,
+          email: claims.email,
+          emailAuthoritative: true,
+        };
+      }),
   } satisfies GoogleProvider;
 }
