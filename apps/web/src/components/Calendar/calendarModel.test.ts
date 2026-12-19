@@ -65,7 +65,12 @@ describe("calendar model", () => {
     expect(month.at(-1)).toBe("2026-11-01");
     const plan = dmy(visibleDates("plan", anchor));
     expect(plan).toHaveLength(14);
-    expect(plan.at(-1)).toBe("2026-11-10");
+    expect(plan[0]).toBe("2026-10-26");
+    expect(plan.at(-1)).toBe("2026-11-08");
+    // A Sunday shows the week that ends on it, then the next week.
+    const sunday = dmy(visibleDates("plan", new Date(2026, 10, 1)));
+    expect(sunday[0]).toBe("2026-10-26");
+    expect(sunday.at(-1)).toBe("2026-11-08");
   });
 
   it("navigates by the view's period", () => {
@@ -82,7 +87,10 @@ describe("calendar model", () => {
 
   it("titles the plan view relative to today", () => {
     expect(calendarTitle("plan", anchor, anchor)).toBe(
-      "Next 14 days · Oct 28 – Nov 10",
+      "This week and next · Oct 26 – Nov 8",
+    );
+    expect(calendarTitle("plan", new Date(2026, 10, 4), anchor)).toBe(
+      "2 weeks · Nov 2 – Nov 15",
     );
     expect(calendarTitle("month", anchor, anchor)).toBe("October 2026");
   });

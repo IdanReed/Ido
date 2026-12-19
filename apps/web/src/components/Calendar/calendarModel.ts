@@ -67,8 +67,9 @@ export function visibleDates(view: CalendarView, anchor: Date): Date[] {
     from = startOfWeek(startOfMonth(anchor), weekOptions);
     to = endOfWeek(endOfMonth(anchor), weekOptions);
   } else {
-    from = anchor;
-    to = addDays(anchor, planDays - 1);
+    // Whole weeks, so each row starts on Monday.
+    from = startOfWeek(anchor, weekOptions);
+    to = addDays(from, planDays - 1);
   }
 
   return Array.from(
@@ -106,8 +107,9 @@ export function calendarTitle(
     return sameYear ? `${range}, ${format(last, "yyyy")}` : range;
   }
 
-  const startsToday = differenceInCalendarDays(first, today) === 0;
-  return `${startsToday ? "Next 14 days" : "14 days"} · ${range}`;
+  const startsThisWeek =
+    differenceInCalendarDays(first, startOfWeek(today, weekOptions)) === 0;
+  return `${startsThisWeek ? "This week and next" : "2 weeks"} · ${range}`;
 }
 
 export function timeToMinutes(time: string): number {
