@@ -16,9 +16,18 @@ import {
 //   data-calendar-untimed           with the above, dropping clears the time
 //   data-calendar-grid              with the above, a 24h time column whose
 //                                    height maps to the day's minutes
+//   data-calendar-ordered           with the above, a day cell whose cards can
+//                                    be reordered
+//   data-calendar-order-key         a card's slot in such a cell
 const dateAttr = "data-calendar-date";
+const orderKeyAttr = "data-calendar-order-key";
 
-export type DragTarget = { date: string; time: string | null | undefined };
+export type DragTarget = {
+  date: string;
+  time: string | null | undefined;
+  // In an ordered cell: the key of the card to land above, null for the end.
+  before?: string | null;
+};
 
 export type CalendarDrag = {
   event: CalendarEvent;
@@ -49,6 +58,15 @@ export function commitCalendarDrag(drag: CalendarDrag, commit: DragCommit) {
     }
   });
 }
+
+// The card a drag over this ordered day cell would land above: its key, null
+// for the end of the day, undefined when nothing is dragged over the cell.
+export const useDropBefore = (date: string) =>
+  useCalendarDrag((s) =>
+    s.drag?.mode === "move" && s.drag.target?.date === date
+      ? s.drag.target.before
+      : undefined,
+  );
 
 // True while a dragged card hovers this day cell (time undefined) or
 // all-day row (time null).
@@ -116,6 +134,20 @@ export function findTarget(
     };
   }
   if (el.hasAttribute("data-calendar-untimed")) return { date, time: null };
+  if (el.hasAttribute("data-calendar-ordered")) {
+    // The first card whose middle is below the pointer. The slots do not move
+    // while dragging, so the pick cannot flip under a still pointer.
+    const below = [...el.querySelectorAll(`[${orderKeyAttr}]`)].find((card) => {
+      if (card.getAttribute(orderKeyAttr) === drag.event.key) return false;
+      const rect = card.getBoundingClientRect();
+      return y < rect.top + rect.height / 2;
+    });
+    return {
+      date,
+      time: undefined,
+      before: below?.getAttribute(orderKeyAttr) ?? null,
+    };
+  }
   return { date, time: undefined };
 }
 

@@ -9,6 +9,7 @@ import {
   calendarNeighbor,
   calendarTitle,
   layoutSpans,
+  planDropPosition,
   shiftAnchor,
   shownDayEvents,
   sortDayEvents,
@@ -30,10 +31,17 @@ const event = (
   nature: undefined,
   projectColor: null,
   time,
+  orderToken: null,
   durationMinutes,
   isDone,
   isProjected: false,
   templateId: null,
+});
+
+// An untimed entry whose list order is its token.
+const entry = (key: string, orderToken: string, isDone = false) => ({
+  ...event(key, null, null, isDone),
+  orderToken,
 });
 
 const dmy = (dates: Date[]) => dates.map((d) => format(d, "yyyy-MM-dd"));
@@ -209,5 +217,41 @@ describe("calendar model", () => {
     expect(adjacentTime(event("a", "00:10"), "before")).toBe("00:00");
     expect(adjacentTime(event("a", "23:30", 60), "after")).toBe("23:45");
     expect(adjacentTime(event("a", null), "after")).toBeNull();
+  });
+
+  it("places a card dropped in a plan day in the day's list order", () => {
+    const [a, b, c] = [entry("a", "a1"), entry("b", "a2"), entry("c", "a3")];
+    const day = [a, b, c];
+    const tokens = (position: ReturnType<typeof planDropPosition>) =>
+      position && position.map((item) => item?.orderToken ?? null);
+
+    expect(tokens(planDropPosition(day, c, "a"))).toEqual([null, "a1"]);
+    expect(tokens(planDropPosition(day, a, "c"))).toEqual(["a2", "a3"]);
+    expect(tokens(planDropPosition(day, a, null))).toEqual(["a3", null]);
+    // Dropped where it already is.
+    expect(planDropPosition(day, b, "c")).toBeNull();
+    expect(planDropPosition(day, c, null)).toBeNull();
+    expect(planDropPosition([a], a, null)).toBeNull();
+
+    // From another day, or from outside the calendar.
+    const other = { ...entry("x", "a2"), date: "2026-10-29" };
+    expect(tokens(planDropPosition(day, other, "b"))).toEqual(["a1", "a2"]);
+    expect(tokens(planDropPosition([], other, null))).toEqual([null, null]);
+
+    // A day shows timed cards first and done ones last, whatever their list
+    // order, so the neighbor that sorts like the moved card decides.
+    const timed = { ...event("t", "09:00"), orderToken: "a25" };
+    const done = entry("d", "a0", true);
+    const mixed = sortDayEvents([a, b, timed, c, done]);
+    expect(mixed.map((e) => e.key)).toEqual(["t", "a", "b", "c", "d"]);
+    expect(tokens(planDropPosition(mixed, c, "a"))).toEqual(["a0", "a1"]);
+    expect(tokens(planDropPosition(mixed, a, "d"))).toEqual(["a3", null]);
+    // A projected occurrence has no place in the list.
+    const projected = { ...event("p", null), isProjected: true };
+    expect(planDropPosition([a, projected, b], b, "p")).toBeNull();
+    expect(tokens(planDropPosition([a, projected, b], a, null))).toEqual([
+      "a2",
+      null,
+    ]);
   });
 });

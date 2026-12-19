@@ -25,7 +25,8 @@ import { Route } from "@/routes/spaces.$spaceId.tsx";
 import {
   type CalendarView,
   calendarTitle,
-  calendarViews,
+  calendarTabs,
+  planDropPosition,
   shiftAnchor,
   visibleDates,
 } from "./calendarModel";
@@ -123,6 +124,22 @@ export const CalendarPage = ({
       }
       if (!target) return;
 
+      if (target.before !== undefined) {
+        const position = planDropPosition(
+          eventsByDate.get(target.date) ?? [],
+          event,
+          target.before,
+        );
+        return position
+          ? dispatch(
+              scheduleTask({
+                taskId: event.taskId,
+                date: target.date,
+                position,
+              }),
+            )
+          : undefined;
+      }
       if (target.date !== event.date) {
         return dispatch(
           scheduleTask({
@@ -140,7 +157,7 @@ export const CalendarPage = ({
         );
       }
     },
-    [dispatch],
+    [dispatch, eventsByDate],
   );
 
   const onCreate = useCallback((date: string, time: string | null) => {
@@ -264,7 +281,7 @@ export const CalendarPage = ({
             </div>
 
             <div className="flex rounded-lg p-0.5 ring-1 ring-white/10 in-data-backdrop:bg-panel-tinted in-data-backdrop:ring-ring">
-              {calendarViews.map((v) => (
+              {calendarTabs.map((v) => (
                 <Link
                   key={v}
                   {...linkTo(anchor, v)}

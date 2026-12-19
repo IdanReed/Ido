@@ -39,6 +39,7 @@ const toEvent = (
     nature: task?.nature,
     projectColor: dragged?.projectColor ?? null,
     time: null,
+    orderToken: null,
     durationMinutes: task?.durationMinutes ?? null,
     isDone: task?.state === "done",
     isProjected: false,

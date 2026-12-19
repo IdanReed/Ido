@@ -34,6 +34,7 @@ import {
   isDraggable,
   minutesInDay,
   minutesToTime,
+  planDropPosition,
   shownDayEvents,
   snapMinutes,
   timeToMinutes,
@@ -148,12 +149,40 @@ export function useCalendarKeys({
         }
       };
 
-      const reschedule = (step: number) => {
+      const reschedule = (
+        step: number,
+        position: "append" | "prepend" = "append",
+      ) => {
         const date = shiftDate(event.date, step);
         // An off-screen day would take the focused card out of view.
         if (event.isProjected || !dates.includes(date)) return;
         void dispatch(
-          scheduleTask({ taskId: event.taskId, date, position: "append" }),
+          scheduleTask({ taskId: event.taskId, date, position }),
+        ).then(() => focusCardOnceShown(event.focusKey, focus.resetFocus));
+      };
+
+      // Plan cards move within their day; at its edge they go on to the same
+      // weekday a week away, as focus does. A timed or done card keeps its
+      // sorted place, so it only makes the jump.
+      const reorder = (sign: number) => {
+        const day = eventsByDate.get(event.date) ?? [];
+        const index = day.findIndex((e) => e.key === event.key);
+        const swapped = day[index + sign];
+        const canSwap =
+          view === "plan" &&
+          event.time === null &&
+          swapped !== undefined &&
+          swapped.time === null &&
+          swapped.orderToken !== null &&
+          swapped.isDone === event.isDone;
+        if (!canSwap)
+          return reschedule(sign * 7, sign > 0 ? "prepend" : "append");
+
+        const before = sign < 0 ? swapped : day[index + 2];
+        const position = planDropPosition(day, event, before?.key ?? null);
+        if (!position) return;
+        void dispatch(
+          scheduleTask({ taskId: event.taskId, date: event.date, position }),
         ).then(() => focusCardOnceShown(event.focusKey, focus.resetFocus));
       };
 
@@ -188,7 +217,7 @@ export function useCalendarKeys({
         return run(() => {
           if (direction === "left" || direction === "right") reschedule(sign);
           else if (isTimeGrid) retime(sign * snapMinutes);
-          else reschedule(sign * 7);
+          else reorder(sign);
         });
       }
 

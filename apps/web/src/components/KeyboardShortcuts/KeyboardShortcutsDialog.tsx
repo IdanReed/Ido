@@ -169,7 +169,7 @@ const shortcutGroups: ShortcutGroup[] = [
           ["Ctrl", "K"],
         ],
         description:
-          "Move 15 minutes later or earlier, or a week in month view",
+          "Move 15 minutes later or earlier, down or up within the day in plan view, or a week in month view",
       },
       { bindings: [["Enter"]], description: "Open task details" },
       { bindings: [["Space"]], description: "Toggle task state" },

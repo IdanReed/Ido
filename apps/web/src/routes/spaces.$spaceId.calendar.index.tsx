@@ -9,7 +9,7 @@ export const Route = createFileRoute("/spaces/$spaceId/calendar/")({
         date: format(new Date(), "yyyy-MM-dd"),
         spaceId: opts.params.spaceId,
       },
-      search: { view: "week" },
+      search: { view: "plan" },
     });
   },
 });
