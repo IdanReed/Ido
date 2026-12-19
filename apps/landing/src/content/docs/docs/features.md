@@ -362,6 +362,25 @@ member. Offline, a rename changes only your own list.
 Removing someone stops their access and disconnects the calendars they added,
 but what was already synced to their devices stays there.
 
+### Assigning tasks
+
+In a shared space, a task or recurring task can be assigned to one member.
+Pick them under **Assignee** in the task details, or from **Assign to** in the
+task's action menu (`a`), which also assigns every selected task at once.
+**Anyone** clears it. Assigned tasks show a chip with the member's name in
+their color on every view. Set your own name and color in **Account
+settings**.
+
+A project can have an **Owner**, set from its **Customize project** button. A
+task from that project that has no assignee goes to the owner the first time
+it's scheduled. Tasks you set to **Anyone** stay that way, and changing the
+owner later doesn't reassign tasks that already have one.
+
+The timeline, calendar, and mindmaps have a **Yours / All** switch. **Yours**
+hides tasks assigned to someone else and keeps yours and unassigned ones;
+mindmaps fade the others instead, so the map keeps its shape. Each device
+remembers the choice per space.
+
 ### Public link
 
 Owners and admins can turn on **Anyone with the link can view** in **Space

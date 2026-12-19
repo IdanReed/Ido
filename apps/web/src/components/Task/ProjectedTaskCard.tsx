@@ -9,6 +9,7 @@ import { cn } from "@/lib/utils.ts";
 import { formatDuration, formatTaskTime } from "@/lib/taskTime.ts";
 import { buildFocusKey, useFocusStore } from "@/store/focusSlice.ts";
 import { ItemCover } from "@/components/Attachments/ItemCover";
+import { AssigneeChip } from "@/components/Assignee/AssigneeChip.tsx";
 
 // A grayed, read-only preview of a Task that a template will generate later.
 // Focusing it shows the template in item details.
@@ -68,6 +69,7 @@ export const ProjectedTaskCard = ({
           {template.durationMinutes && (
             <span>{formatDuration(template.durationMinutes)}</span>
           )}
+          {template.assignee && <AssigneeChip userId={template.assignee} />}
         </div>
       </div>
     </div>

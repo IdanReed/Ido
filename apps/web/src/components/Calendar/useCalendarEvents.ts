@@ -12,6 +12,10 @@ import {
   taskTemplateUpcomingOccurrences,
 } from "@will-be-done/slices/space";
 import { buildFocusKey } from "@/store/focusSlice.ts";
+import {
+  assignedToOther,
+  useYoursOnly,
+} from "@/components/Assignee/assignees.ts";
 import { type CalendarEvent, sortDayEvents } from "./calendarModel";
 
 // Sorted events per "yyyy-MM-dd" date, including upcoming template
@@ -41,6 +45,7 @@ export function useCalendarEvents(dates: Date[]): Map<string, CalendarEvent[]> {
     },
     placeholderData: (previous) => previous ?? [],
   });
+  const yoursOnly = useYoursOnly();
 
   return useMemo(() => {
     const byDate = new Map<string, CalendarEvent[]>(
@@ -48,6 +53,7 @@ export function useCalendarEvents(dates: Date[]): Map<string, CalendarEvent[]> {
     );
 
     for (const { date, entry, task } of rows) {
+      if (yoursOnly && assignedToOther(task.assignee)) continue;
       byDate.get(date)?.push({
         key: entry.id,
         taskId: task.id,
@@ -59,6 +65,7 @@ export function useCalendarEvents(dates: Date[]): Map<string, CalendarEvent[]> {
         time: entry.time ?? null,
         orderToken: entry.orderToken,
         durationMinutes: task.durationMinutes ?? null,
+        assignee: task.assignee ?? null,
         isDone: task.state === "done",
         isProjected: false,
         templateId: null,
@@ -67,6 +74,7 @@ export function useCalendarEvents(dates: Date[]): Map<string, CalendarEvent[]> {
 
     for (const occurrence of occurrences) {
       const { template } = occurrence;
+      if (yoursOnly && assignedToOther(template.assignee)) continue;
       byDate.get(occurrence.date)?.push({
         key: `projected-${occurrence.id}`,
         taskId: occurrence.id,
@@ -79,6 +87,7 @@ export function useCalendarEvents(dates: Date[]): Map<string, CalendarEvent[]> {
         time: occurrence.time,
         orderToken: null,
         durationMinutes: template.durationMinutes ?? null,
+        assignee: template.assignee ?? null,
         isDone: false,
         isProjected: true,
         templateId: isDailyOrCoarser(template.repeatRule) ? template.id : null,
@@ -89,5 +98,5 @@ export function useCalendarEvents(dates: Date[]): Map<string, CalendarEvent[]> {
       byDate.set(date, sortDayEvents(events));
     }
     return byDate;
-  }, [dmys, rows, projectsBySection, occurrences]);
+  }, [dmys, rows, projectsBySection, occurrences, yoursOnly]);
 }

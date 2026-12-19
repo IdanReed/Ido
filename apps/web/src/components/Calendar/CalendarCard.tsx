@@ -4,6 +4,7 @@ import { formatDuration, formatTaskTime } from "@/lib/taskTime.ts";
 import { useFocusStore } from "@/store/focusSlice.ts";
 import { useItemDetailsOpen } from "@/components/ItemDetails/ItemDetailsStore.ts";
 import { type CalendarEvent, isDraggable } from "./calendarModel";
+import { AssigneeChip } from "@/components/Assignee/AssigneeChip.tsx";
 import { cardClass, cardStyle } from "./styles";
 import {
   type DragCommit,
@@ -60,16 +61,18 @@ export const CalendarCard = ({
           <span className={cn("truncate", event.isDone && "line-through")}>
             {event.title}
           </span>
+          {event.assignee && <AssigneeChip userId={event.assignee} />}
         </div>
       ) : (
         <>
           <div className={cn("truncate", event.isDone && "line-through")}>
             {event.title}
           </div>
-          {(meta.length > 0 || event.isProjected) && (
+          {(meta.length > 0 || event.isProjected || event.assignee) && (
             <div className="flex items-center gap-1.5 text-xs tabular-nums text-content-tinted">
               {event.isProjected && <Repeat className="h-3 w-3" />}
               {meta.join(" · ")}
+              {event.assignee && <AssigneeChip userId={event.assignee} />}
             </div>
           )}
         </>

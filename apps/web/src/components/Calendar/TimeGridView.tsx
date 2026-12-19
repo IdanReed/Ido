@@ -4,6 +4,7 @@ import { format } from "date-fns";
 import { getDMY } from "@will-be-done/slices/space";
 import { cn } from "@/lib/utils.ts";
 import { formatDuration, formatTaskTime } from "@/lib/taskTime.ts";
+import { AssigneeChip } from "@/components/Assignee/AssigneeChip.tsx";
 import { useFocusStore } from "@/store/focusSlice.ts";
 import { useCurrentDate } from "@/components/DaysBoard/hooks.tsx";
 import { useItemDetailsOpen } from "@/components/ItemDetails/ItemDetailsStore.ts";
@@ -386,6 +387,7 @@ const TimedBlock = ({
         length={length}
         durationMinutes={event.durationMinutes}
         isDone={event.isDone}
+        assignee={event.assignee}
       />
       {isDraggable(event) && (
         <div
@@ -454,13 +456,16 @@ const BlockContent = ({
   length,
   durationMinutes,
   isDone = false,
+  assignee = null,
 }: {
   title: string;
   start: number;
   length: number;
   durationMinutes: number | null;
   isDone?: boolean;
+  assignee?: string | null;
 }) => {
+  const chip = assignee && <AssigneeChip userId={assignee} />;
   const titleNode = (
     <div
       className={cn("min-w-0 truncate font-medium", isDone && "line-through")}
@@ -476,6 +481,7 @@ const BlockContent = ({
           {formatTaskTime(minutesToTime(start))}
         </div>
         {titleNode}
+        {chip}
       </>
     );
   }
@@ -487,6 +493,7 @@ const BlockContent = ({
         {minutesLabel(start, length)}
         {durationMinutes ? ` · ${formatDuration(durationMinutes)}` : ""}
       </div>
+      {chip}
     </>
   );
 };

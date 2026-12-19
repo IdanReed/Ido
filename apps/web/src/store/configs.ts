@@ -1,6 +1,7 @@
 import { changesTable, syncStateTable } from "@will-be-done/slices/common";
 import {
   attachmentsTable,
+  memberProfilesTable,
   checklistItemsTable,
   itemAttachmentsTable,
   createInboxIfNotExists,
@@ -124,6 +125,8 @@ const spacePreloadedTables = [
   { table: checklistItemsTable, scanIndex: "byIds", pageSize },
   { table: itemAttachmentsTable, scanIndex: "byIds", pageSize },
   { table: attachmentsTable, scanIndex: "byIds", pageSize },
+  // Assignee chips read it on every task card.
+  { table: memberProfilesTable, scanIndex: "byIds", pageSize },
   ...syncTransferPreloads,
 ] as const;
 

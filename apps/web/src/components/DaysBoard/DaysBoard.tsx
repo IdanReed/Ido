@@ -22,6 +22,7 @@ import {
   useSelectAsync,
 } from "@will-be-done/hyperdb/react";
 import {
+  isTask,
   createManyDailyListsIfNotPresent,
   createTaskInList,
   type DailyList,
@@ -56,6 +57,10 @@ import {
 } from "./timelineWindow.ts";
 import { TimelineMinimap } from "./TimelineMinimap.tsx";
 import { useDayTaskCounts } from "./useDayTaskCounts.ts";
+import {
+  assignedToOther,
+  useYoursOnly,
+} from "@/components/Assignee/assignees.ts";
 import { ProjectsSplit } from "../ProjectView/ProjectsSplit.tsx";
 import { SurfaceBackground } from "@/components/Background/Background.tsx";
 import {
@@ -190,6 +195,25 @@ const ColumnView = memo(function ColumnView({
       args: { dailyListId },
     });
 
+  // "Yours" leaves out tasks assigned to someone else; emptiness and the
+  // hidden-day default still count them, since the day isn't empty.
+  const yoursOnly = useYoursOnly();
+  const shownItems = yoursOnly
+    ? itemsForDisplay.filter(
+        (data) => !(isTask(data.item) && assignedToOther(data.item.assignee)),
+      )
+    : itemsForDisplay;
+  const shownDoneItems = yoursOnly
+    ? doneItemsForDisplay.filter(
+        (data) => !(isTask(data.item) && assignedToOther(data.item.assignee)),
+      )
+    : doneItemsForDisplay;
+  const shownOccurrences = yoursOnly
+    ? occurrences.filter(
+        (occurrence) => !assignedToOther(occurrence.template.assignee),
+      )
+    : occurrences;
+
   const hiddenOverride = useHiddenDays(
     (state) => state.hiddenDays[dailyListId],
   );
@@ -224,11 +248,7 @@ const ColumnView = memo(function ColumnView({
       isHidden={isHidden}
       onHideClick={handleHideClick}
       header={
-        <DayHeader
-          date={date}
-          isToday={isToday}
-          count={itemsForDisplay.length}
-        />
+        <DayHeader date={date} isToday={isToday} count={shownItems.length} />
       }
       columnModelId={dailyListId}
       columnModelType={dailyListType}
@@ -253,7 +273,7 @@ const ColumnView = memo(function ColumnView({
           </button>
         )}
 
-        {occurrences.map((occurrence) => (
+        {shownOccurrences.map((occurrence) => (
           <ProjectedTaskCard
             key={occurrence.id}
             occurrence={occurrence}
@@ -261,7 +281,7 @@ const ColumnView = memo(function ColumnView({
           />
         ))}
 
-        {itemsForDisplay.map((displayData) => {
+        {shownItems.map((displayData) => {
           return (
             <PreloadedTaskComp
               key={displayData.listItem.id}
@@ -278,7 +298,7 @@ const ColumnView = memo(function ColumnView({
           );
         })}
 
-        {doneItemsForDisplay.map((displayData) => {
+        {shownDoneItems.map((displayData) => {
           return (
             <PreloadedTaskComp
               key={displayData.listItem.id}

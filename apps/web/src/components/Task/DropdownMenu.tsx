@@ -8,6 +8,7 @@ import {
   Calendar,
   CalendarCheck,
   CalendarX,
+  Check,
   CircleDashed,
   CircleCheck,
   Clock,
@@ -19,7 +20,10 @@ import {
   SquareCheck,
   StickyNote,
   Trash2,
+  UserCheck,
 } from "lucide-react";
+import { memberName } from "@will-be-done/slices/space";
+import { useSpaceMembers } from "@/components/Assignee/assignees";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -29,6 +33,9 @@ import {
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuShortcut,
+  DropdownMenuSub,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { taskFloatingControlButtonClassName } from "./styles";
@@ -97,9 +104,12 @@ export const TaskDropdownMenu = memo(function TaskDropdownMenu({
   canConvertToNote,
   canConvertToTask,
   canAddChecklistItem,
+  canAssign,
+  assignee,
   siblingLabel,
   selectionCount,
   onOpenChange,
+  onAssign,
   onMarkDone,
   onOpenPage,
   onMoveToProject,
@@ -133,10 +143,14 @@ export const TaskDropdownMenu = memo(function TaskDropdownMenu({
   canConvertToNote: boolean;
   canConvertToTask: boolean;
   canAddChecklistItem: boolean;
+  canAssign: boolean;
+  // The item's current assignee, marked in the submenu.
+  assignee?: string | null;
   siblingLabel: "task" | "note";
   // Set when the menu acts on a multi-selection; hides single-item actions.
   selectionCount?: number;
   onOpenChange: (open: boolean) => void;
+  onAssign: (assignee: string | null) => void;
   onMarkDone: () => void;
   onOpenPage: () => void;
   onMoveToProject: () => void;
@@ -160,6 +174,11 @@ export const TaskDropdownMenu = memo(function TaskDropdownMenu({
 }) {
   const shouldSkipNextCloseAutoFocusRef = useRef(false);
   const isBulk = !!selectionCount;
+  const members = useSpaceMembers();
+  const assignOptions = [
+    { id: null, label: "Anyone" },
+    ...members.map((member) => ({ id: member.id, label: memberName(member) })),
+  ];
 
   const handleShortcutKeyDown = (event: KeyboardEvent) => {
     if (
@@ -252,6 +271,27 @@ export const TaskDropdownMenu = memo(function TaskDropdownMenu({
               Move to project
               <DropdownMenuShortcut>m</DropdownMenuShortcut>
             </DropdownMenuItem>
+            {canAssign && members.length > 1 && (
+              <DropdownMenuSub>
+                <DropdownMenuSubTrigger>
+                  <UserCheck />
+                  Assign to
+                </DropdownMenuSubTrigger>
+                <DropdownMenuSubContent className="bg-task-dropdown">
+                  {assignOptions.map((option) => (
+                    <DropdownMenuItem
+                      key={option.id ?? "anyone"}
+                      onSelect={() => onAssign(option.id)}
+                    >
+                      {option.label}
+                      {!isBulk && (assignee ?? null) === option.id && (
+                        <Check className="ml-auto" />
+                      )}
+                    </DropdownMenuItem>
+                  ))}
+                </DropdownMenuSubContent>
+              </DropdownMenuSub>
+            )}
             <DropdownMenuItem
               onSelect={() => {
                 shouldSkipNextCloseAutoFocusRef.current = true;

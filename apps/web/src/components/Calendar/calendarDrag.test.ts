@@ -22,6 +22,7 @@ const event = (key: string): CalendarEvent => ({
   orderToken: null,
   durationMinutes: null,
   isDone: false,
+  assignee: null,
   isProjected: false,
   templateId: null,
 });

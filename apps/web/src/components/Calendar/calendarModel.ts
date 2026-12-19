@@ -43,6 +43,8 @@ export type CalendarEvent = {
   // The DailyEntry's place in its day; null when the event is not an entry.
   orderToken: string | null;
   durationMinutes: number | null;
+  // The member's user ID; projected events carry their template's.
+  assignee: string | null;
   isDone: boolean;
   isProjected: boolean;
   // Set on projected events whose template carries a time (daily or coarser

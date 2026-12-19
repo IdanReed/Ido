@@ -34,6 +34,7 @@ import {
   detailValueClass,
   ProjectDetailRow,
   SectionDetailRow,
+  AssigneeDetailRow,
   EditableDescription,
   TimeDetailRow,
   DurationDetailRow,
@@ -229,6 +230,13 @@ export function TaskBody({
                   },
                 }),
               )
+            }
+          />
+
+          <AssigneeDetailRow
+            assignee={task.assignee}
+            onChange={(assignee) =>
+              void dispatch(updateTask({ id: taskId, task: { assignee } }))
             }
           />
 

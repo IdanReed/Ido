@@ -25,6 +25,11 @@ import { useAttachFiles } from "@/components/Attachments/attachmentFiles";
 import { ItemCover } from "@/components/Attachments/ItemCover";
 import { setElementDragPreview } from "@/lib/dnd/dragPreview";
 import { projectTintStyle } from "@/components/ProjectView/projectColor.ts";
+import { AssigneeChip } from "@/components/Assignee/AssigneeChip.tsx";
+import {
+  assignedToOther,
+  useYoursOnly,
+} from "@/components/Assignee/assignees.ts";
 import { TaskDatePicker } from "@/components/Task/TaskDatePicker.tsx";
 import { SelectionDatePicker } from "@/components/Selection/SelectionDatePicker.tsx";
 import { useClipboardStore } from "@/components/Selection/clipboard";
@@ -131,6 +136,9 @@ export function MindmapNodeCard({
   // Like the center topic, a floating root stays a topic and never collapses.
   const isFloating = entry.kind === "node" && entry.parentId === null;
   const isDone = task?.state === "done";
+  // "Yours" dims others' tasks rather than hiding them, so the map keeps its
+  // shape.
+  const isOthers = useYoursOnly() && assignedToOther(task?.assignee);
   const { data: scheduledAt } = useAsyncSelector({
     selector: dailyEntryDateOfTask,
     args: { taskId: task?.id ?? "" },
@@ -277,6 +285,7 @@ export function MindmapNodeCard({
         isSelected && "bg-focused-panel ring-2 ring-accent/70",
         isDropParent && "bg-focused-panel ring-2 ring-accent",
         (isMoving || isCut) && "opacity-40",
+        isOthers && !isFocused && !isSelected && "opacity-35",
       )}
       style={{
         ...tintStyle,
@@ -348,6 +357,9 @@ export function MindmapNodeCard({
             <span className="italic text-content-tinted/50">{placeholder}</span>
           )}
         </div>
+        {task?.assignee && !isEditing && (
+          <AssigneeChip userId={task.assignee} className="mt-0.5" />
+        )}
       </div>
       {task && (
         <ChecklistItems

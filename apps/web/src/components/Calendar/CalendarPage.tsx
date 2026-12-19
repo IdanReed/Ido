@@ -22,6 +22,7 @@ import { SyncIndicator } from "@/components/Sidebar/SyncIndicator";
 import { ItemDetails } from "@/components/ItemDetails/ItemDetails.tsx";
 import { useCurrentDMY } from "@/components/DaysBoard/hooks.tsx";
 import { Route } from "@/routes/spaces.$spaceId.tsx";
+import { YoursToggle } from "@/components/Assignee/YoursToggle.tsx";
 import {
   type CalendarView,
   calendarTitle,
@@ -296,6 +297,8 @@ export const CalendarPage = ({
                 </Link>
               ))}
             </div>
+
+            <YoursToggle className="rounded-lg in-data-backdrop:bg-panel-tinted in-data-backdrop:ring-ring" />
 
             <div className={cn("flex items-center gap-x-1", backdropPillClass)}>
               <BackgroundButton

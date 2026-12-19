@@ -7,6 +7,7 @@ import {
   Folder,
   Hash,
   Hourglass,
+  UserCheck,
   UserRound,
 } from "lucide-react";
 import { useAgentLabel, useCreatorLabel } from "./useCreatorLabel";
@@ -21,6 +22,9 @@ import { RichTextView } from "@/components/RichText/RichTextView";
 import { viewTextOffset } from "@/components/RichText/caret";
 import { useSavedRichText } from "@/components/RichText/useSavedRichText";
 import { useDetailsVariant } from "./detailsVariant";
+import { AssigneeSelect } from "@/components/Assignee/AssigneeSelect";
+import { useSpaceMembers } from "@/components/Assignee/assignees";
+import { useCanEditSpace } from "@/components/spaceRoleContext";
 import { useAttachFiles } from "@/components/Attachments/attachmentFiles";
 import type { AttachmentParentType } from "@will-be-done/slices/space";
 
@@ -331,6 +335,40 @@ export function SectionDetailRow({
           </option>
         ))}
       </select>
+    </DetailRow>
+  );
+}
+
+// ─── AssigneeDetailRow ───────────────────────────────────────────────────────
+
+// Hidden in a space with one member, unless a task kept an assignee.
+export function AssigneeDetailRow({
+  assignee,
+  onChange,
+}: {
+  assignee: string | null | undefined;
+  onChange: (assignee: string | null) => void;
+}) {
+  const shared = useSpaceMembers().length > 1;
+  const canEdit = useCanEditSpace();
+  if (!shared && !assignee) return null;
+  return (
+    <DetailRow
+      icon={<UserCheck className="h-3 w-3 shrink-0" />}
+      label="Assignee"
+    >
+      <AssigneeSelect
+        ariaLabel="Assignee"
+        value={assignee}
+        onChange={onChange}
+        noneLabel="Anyone"
+        disabled={!canEdit}
+        className={cn(
+          detailValueClass,
+          "appearance-none bg-transparent text-content [font-size:inherit] focus:outline-none",
+        )}
+        optionClassName="bg-panel text-content"
+      />
     </DetailRow>
   );
 }

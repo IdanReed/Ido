@@ -122,6 +122,7 @@ import { useClipboardStore } from "@/components/Selection/clipboard";
 import { useAttachFiles } from "@/components/Attachments/attachmentFiles";
 import { ItemCover } from "@/components/Attachments/ItemCover";
 import { projectTintStyle } from "@/components/ProjectView/projectColor.ts";
+import { AssigneeChip } from "@/components/Assignee/AssigneeChip.tsx";
 import { SelectionDatePicker } from "@/components/Selection/SelectionDatePicker";
 
 // Lights the card's own edge rather than the gap, which is too tight for a
@@ -1310,6 +1311,17 @@ export const PreloadedTaskComp = ({
     [focusableItemKey],
   );
 
+  const handleAssign = useCallback(
+    (assignee: string | null) => {
+      if (isTask(item)) {
+        void dispatch(updateTask({ id: item.id, task: { assignee } }));
+      } else if (isTaskTemplate(item)) {
+        void dispatch(updateTemplate({ id: item.id, template: { assignee } }));
+      }
+    },
+    [dispatch, item],
+  );
+
   const selectionMenuHandlers = useMemo(
     () => ({
       onMarkDone: () => void selection.toggleDone(),
@@ -1323,6 +1335,8 @@ export const PreloadedTaskComp = ({
       onMoveLeft: () => void selection.moveColumn("left"),
       onMoveRight: () => void selection.moveColumn("right"),
       onDelete: () => void selection.delete(),
+      onAssign: (assignee: string | null) =>
+        void selection.setAssignee(assignee),
     }),
     [
       selection,
@@ -1502,6 +1516,8 @@ export const PreloadedTaskComp = ({
 
   const isDone = isTask(item) && item.state === "done";
   const tintStyle = isDone ? undefined : projectTintStyle(project.color);
+  const assignee =
+    isTask(item) || isTaskTemplate(item) ? item.assignee : undefined;
   const projectNode = (alwaysShowProject ||
     displayedUnderProjectId !== project.id) && (
     <button
@@ -1630,6 +1646,9 @@ export const PreloadedTaskComp = ({
                   canConvertToNote={isTask(item)}
                   canConvertToTask={isNote(item)}
                   canAddChecklistItem={isTask(item) || isTaskTemplate(item)}
+                  canAssign={isTask(item) || isTaskTemplate(item)}
+                  assignee={assignee}
+                  onAssign={handleAssign}
                   onOpenChange={setIsActionsOpen}
                   onMarkDone={handleTick}
                   onOpenPage={() => openItemPage(item)}
@@ -1790,8 +1809,11 @@ export const PreloadedTaskComp = ({
             )}
             style={tintStyle}
           >
-            <div className="truncate" title={section.title}>
-              {section.title}
+            <div className="flex min-w-0 items-center gap-1.5">
+              {assignee && <AssigneeChip userId={assignee} />}
+              <div className="truncate" title={section.title}>
+                {section.title}
+              </div>
             </div>
 
             {hasCenteredFooter ? (

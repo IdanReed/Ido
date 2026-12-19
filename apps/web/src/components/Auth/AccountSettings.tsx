@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Check, KeyRound, Mail } from "lucide-react";
 import { ProviderMark } from "./GoogleSignIn";
 import { ChangeEmailForm } from "./ChangeEmailForm";
+import { ProfileCard } from "./ProfileCard";
 import { useTRPC } from "@/lib/trpc";
 import { useGoogleFlow } from "@/hooks/useGoogleFlow";
 import { googleSignIn } from "@/lib/googleFlow";
@@ -69,6 +70,12 @@ export function AccountSettings() {
       aria-label="Account settings"
       className="space-y-4 text-sm text-slate-300"
     >
+      <ProfileCard
+        name={user.name}
+        color={user.color}
+        cardClass={card}
+        buttonClass={button}
+      />
       <div className={card}>
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">

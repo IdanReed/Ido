@@ -104,6 +104,26 @@ client ID. Sharing the member's would carry the guest's sync position, which
 skipped the hidden tables, into a later membership, and a removed member's
 unsynced edits into the guest's uploads.
 
+## Assignees
+
+A Task's or TaskTemplate's `assignee` is a member's user id. Absent means
+never set, and `null` means a member chose "Anyone"; the two differ only in
+that the project's `defaultAssignee` fills an absent one when
+`createDailyEntry` first schedules the task. That stamp reads the project row,
+never the current user, so devices generating the same recurring task (see
+[sync.md](sync.md)) write the same value. Nothing checks that the id is still a
+member: a removed member's tasks keep their chip from the profile row, which
+stays, until someone reassigns them.
+
+Chips need names and colors offline, so they live in `member_profiles` beside
+the email. The server writes them from the account (`updateProfile` copies a
+change into every live space at once; sync sessions keep them current
+otherwise). `member_profiles` is preloaded because every task card reads it.
+
+The "Yours" view is a per-device preference, not data: it filters what the
+timeline and calendar render and dims mindmap nodes. Day counts, the minimap
+and keyboard reordering still see every task.
+
 ## Creators
 
 Content rows carry an optional `createdBy` (the accountable user) and

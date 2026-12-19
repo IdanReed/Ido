@@ -16,6 +16,7 @@ import {
   moveListItemsToProject,
   pasteListItemCopies,
   scheduleListItems,
+  setListItemsAssignee,
   setListItemsNature,
   setListItemsTaskState,
   stashEntriesByTaskIds,
@@ -236,6 +237,14 @@ export const useSelectionActions = () => {
           setListItemsNature({
             listItems: selectedKeysInOrder().map(toRef),
             nature,
+          }),
+        ),
+
+      setAssignee: (assignee: string | null) =>
+        dispatch(
+          setListItemsAssignee({
+            listItems: selectedKeysInOrder().map(toRef),
+            assignee,
           }),
         ),
 

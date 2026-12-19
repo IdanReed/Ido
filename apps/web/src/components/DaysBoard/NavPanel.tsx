@@ -16,6 +16,7 @@ import {
 } from "@/components/Background/Background.tsx";
 import { type Background } from "@/components/Background/useBackground.ts";
 import { cn } from "@/lib/utils.ts";
+import { YoursToggle } from "@/components/Assignee/YoursToggle.tsx";
 import { timelineBackgroundParentId } from "@will-be-done/slices/space";
 
 export const NavPanel = ({
@@ -126,6 +127,7 @@ export const NavPanel = ({
           pillClass,
         )}
       >
+        <YoursToggle />
         <BackgroundButton
           parentId={timelineBackgroundParentId}
           current={background}

@@ -41,6 +41,7 @@ const toEvent = (
     time: null,
     orderToken: null,
     durationMinutes: task?.durationMinutes ?? null,
+    assignee: task?.assignee ?? null,
     isDone: task?.state === "done",
     isProjected: false,
     templateId: null,

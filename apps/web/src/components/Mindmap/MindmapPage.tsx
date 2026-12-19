@@ -29,6 +29,7 @@ import {
   SurfaceBackground,
 } from "@/components/Background/Background.tsx";
 import { cn } from "@/lib/utils.ts";
+import { YoursToggle } from "@/components/Assignee/YoursToggle.tsx";
 import {
   useBackground,
   backdropProps,
@@ -244,6 +245,7 @@ export const MindmapPage = ({
                 pillClass,
               )}
             >
+              <YoursToggle />
               {tree && (
                 <BackgroundButton
                   parentId={mindmapBackgroundParentId(mindmapId)}

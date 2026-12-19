@@ -34,6 +34,7 @@ const event = (
   orderToken: null,
   durationMinutes,
   isDone,
+  assignee: null,
   isProjected: false,
   templateId: null,
 });

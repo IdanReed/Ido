@@ -28,6 +28,7 @@ import {
   detailValueClass,
   ProjectDetailRow,
   SectionDetailRow,
+  AssigneeDetailRow,
   EditableDescription,
   TimeDetailRow,
   DurationDetailRow,
@@ -154,6 +155,15 @@ export function TemplateBody({
                     projectSectionId: projectSectionId,
                   },
                 }),
+              )
+            }
+          />
+
+          <AssigneeDetailRow
+            assignee={template.assignee}
+            onChange={(assignee) =>
+              void dispatch(
+                updateTemplate({ id: templateId, template: { assignee } }),
               )
             }
           />
