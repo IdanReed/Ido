@@ -151,7 +151,7 @@ export class ApiServer extends Context.Service<
       );
       console.log("Starting server...");
       const url = yield* Effect.promise(() =>
-        server.listen({ port: env.PORT, host: "0.0.0.0" }),
+        server.listen({ port: env.PORT, host: process.env.WBD_HOST ?? "0.0.0.0" }),
       );
       console.log("Server started");
       return { url };
