@@ -22,6 +22,8 @@ import {
   TasksColumn,
   TasksColumnGrid,
 } from "@/components/TasksGrid/TasksGrid.tsx";
+import { TOP_HEADER_COLUMN_WIDTH } from "@/components/TasksGrid/columnWidth.ts";
+import { cn } from "@/lib/utils";
 
 import {
   ArrowLeft,
@@ -48,10 +50,13 @@ const ProjectSectionMenu = ({
   section,
   isFirst,
   isLast,
+  isOnTop,
 }: {
   section: ProjectSection;
   isFirst: boolean;
   isLast: boolean;
+  // In the header row above the cards, not the vertical header.
+  isOnTop: boolean;
 }) => {
   const dispatch = useAsyncDispatch();
   const deleteWithUndo = useUndoToast();
@@ -95,14 +100,21 @@ const ProjectSectionMenu = ({
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <button
-          className="invisible group-hover:visible pointer-coarse:visible data-[state=open]:visible cursor-pointer text-white mb-2"
+          className={cn(
+            "invisible group-hover:visible pointer-coarse:visible data-[state=open]:visible cursor-pointer text-white",
+            isOnTop ? "shrink-0" : "mb-2",
+          )}
           type="button"
           aria-label="Column actions"
         >
           <MoreHorizontal className="size-4" />
         </button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent side="right" align="start" className="min-w-48">
+      <DropdownMenuContent
+        side={isOnTop ? "bottom" : "right"}
+        align="start"
+        className="min-w-48"
+      >
         <DropdownMenuItem onSelect={() => void handleRename()}>
           <Pencil />
           Rename
@@ -213,12 +225,18 @@ const ProjectTasksColumn = ({
     <TasksColumn
       isHidden={isHidden}
       onHideClick={handleHideClick}
+      isHeaderOnTop
+      panelWidth={TOP_HEADER_COLUMN_WIDTH}
       header={
-        <>
-          <div className="uppercase text-content text-xl font-bold ">
-            {section.title}
-          </div>
-        </>
+        <div
+          title={section.title}
+          className={cn(
+            "font-bold text-content uppercase",
+            isHidden ? "text-xl" : "truncate text-sm",
+          )}
+        >
+          {section.title}
+        </div>
       }
       columnModelId={section.id}
       columnModelType={section.type}
@@ -229,6 +247,7 @@ const ProjectTasksColumn = ({
           section={section}
           isFirst={isFirst}
           isLast={isLast}
+          isOnTop={!isHidden}
         />
       }
     >

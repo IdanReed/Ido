@@ -97,10 +97,14 @@ export const TasksColumn = ({
   panelWidth,
   onAddClick,
   actions,
+  isHeaderOnTop = false,
 }: {
   isHidden: boolean;
   onHideClick: () => void;
   header?: React.ReactNode;
+  // Shows the header as a row above the cards. A hidden column keeps the
+  // vertical header, which is all it has room for.
+  isHeaderOnTop?: boolean;
   columnModelId: string;
   children: React.ReactNode;
   panelWidth?: number;
@@ -120,6 +124,8 @@ export const TasksColumn = ({
   const [dropEdge, setDropEdge] = useState<Edge | null>(null);
   const [isPlaceholderFocused, setIsPlaceholderFocused] = useState(false);
   const isOver = dndState.type == "is-task-over";
+  const isTopHeader = isHeaderOnTop && !isHidden;
+  const width = panelWidth ?? COLUMN_WIDTH;
 
   useEffect(() => {
     invariant(columnRef.current);
@@ -176,7 +182,8 @@ export const TasksColumn = ({
         canScroll: ({ source }) => isModelDNDData(source.data),
       }),
     );
-  }, [columnModelId, columnModelType, columnProjectId]);
+    // The header button is another element in each layout.
+  }, [columnModelId, columnModelType, columnProjectId, isTopHeader]);
 
   return (
     <div
@@ -187,7 +194,14 @@ export const TasksColumn = ({
       data-column-model-type={columnModelType}
       ref={columnRef}
       className="relative flex h-full px-1 pt-1 flex-shrink-0 min-h-0 group group/column"
-      style={!isHidden ? { minWidth: `${panelWidth ?? COLUMN_WIDTH}px` } : {}}
+      style={
+        isHidden
+          ? {}
+          : isTopHeader
+            ? // A fixed width, so a long title is cut instead of widening it.
+              { width: `${width}px`, minWidth: `${width}px` }
+            : { minWidth: `${width}px` }
+      }
     >
       {dropEdge && (
         <div
@@ -200,53 +214,84 @@ export const TasksColumn = ({
       <div
         className={cn(
           "flex min-h-0 min-w-0 flex-1",
+          isTopHeader && "flex-col",
           header != null && columnPanelClass,
           // On the panel, which may end above the column.
           isOver && !isHidden && !dropEdge && "ring-2 ring-inset ring-accent",
           isOver && header == null && "rounded-lg",
         )}
       >
-        <div
-          className={cn("flex justify-end", header != null && "w-11 shrink-0")}
-          style={{
-            writingMode: "vertical-rl",
-            textOrientation: "mixed",
-            transform: "rotate(180deg)",
-          }}
-        >
-          {/* Rotated: pt is the space below the add button, which the
-              actions' button otherwise gives. */}
-          <div className={cn("flex", actions == null && "pt-3")}>
-            <div className="mb-4 flex">
-              {actions}
-              {header != null && onAddClick && (
-                <button
-                  className="cursor-pointer text-white mb-2"
-                  onClick={onAddClick}
-                  type="button"
-                  aria-label="Add task"
-                >
-                  <PlusIcon className="rotate-180" />
-                </button>
-              )}
-            </div>
+        {isTopHeader ? (
+          <div className="flex shrink-0 items-center gap-1.5 px-1 pb-1.5">
             <button
               ref={headerRef}
               type="button"
               className={cn(
-                "flex gap-3 justify-end flex-shrink-0 p-1 rounded-lg group focus:outline-none transition-all",
-                "group-focus-visible:ring-2 group-focus-visible:ring-accent",
-                {
-                  "ring-2 ring-accent":
-                    (isOver && isHidden) || isPlaceholderFocused,
-                },
+                "block min-w-0 flex-1 cursor-pointer overflow-hidden rounded-lg p-1 text-left focus:outline-none",
+                isPlaceholderFocused && "ring-2 ring-accent",
               )}
               onClick={onHideClick}
             >
               {header}
             </button>
+            {actions}
+            {onAddClick && (
+              <button
+                className="shrink-0 cursor-pointer text-white"
+                onClick={onAddClick}
+                type="button"
+                aria-label="Add task"
+              >
+                <PlusIcon />
+              </button>
+            )}
           </div>
-        </div>
+        ) : (
+          <div
+            className={cn(
+              "flex justify-end",
+              header != null && "w-11 shrink-0",
+            )}
+            style={{
+              writingMode: "vertical-rl",
+              textOrientation: "mixed",
+              transform: "rotate(180deg)",
+            }}
+          >
+            {/* Rotated: pt is the space below the add button, which the
+              actions' button otherwise gives. */}
+            <div className={cn("flex", actions == null && "pt-3")}>
+              <div className="mb-4 flex">
+                {actions}
+                {header != null && onAddClick && (
+                  <button
+                    className="cursor-pointer text-white mb-2"
+                    onClick={onAddClick}
+                    type="button"
+                    aria-label="Add task"
+                  >
+                    <PlusIcon className="rotate-180" />
+                  </button>
+                )}
+              </div>
+              <button
+                ref={headerRef}
+                type="button"
+                className={cn(
+                  "flex gap-3 justify-end flex-shrink-0 p-1 rounded-lg group focus:outline-none transition-all",
+                  "group-focus-visible:ring-2 group-focus-visible:ring-accent",
+                  {
+                    "ring-2 ring-accent":
+                      (isOver && isHidden) || isPlaceholderFocused,
+                  },
+                )}
+                onClick={onHideClick}
+              >
+                {header}
+              </button>
+            </div>
+          </div>
+        )}
         <ScrollArea
           rootClassName={cn("w-full min-w-0 min-h-0 flex-1", {
             hidden: isHidden,
